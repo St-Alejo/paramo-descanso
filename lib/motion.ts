@@ -14,6 +14,7 @@ export function registrarGsap() {
   CustomEase.create("calma", "0.6,0.06,0.04,1");
   CustomEase.create("telon", "M0,0 C0.36,0 0.46,0.14 0.5,0.5 0.54,0.86 0.64,1 1,1");
   CustomEase.create("hover", "0.62,0.05,0,1");
+  CustomEase.create("sf", "0.6,0.08,0.02,0.99");
   ScrollTrigger.config({ ignoreMobileResize: true });
   gsap.defaults({ ease: "calma", duration: 1 });
   registrado = true;

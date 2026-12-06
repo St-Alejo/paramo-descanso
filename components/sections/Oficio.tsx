@@ -5,6 +5,7 @@ import capitone from "@/public/img/v2/taller-manos.webp";
 import reposo from "@/public/img/v2/oficio-reposo.webp";
 import { getDict, type Locale } from "@/lib/i18n";
 import { Acento, plano } from "@/components/ui/Acento";
+import { LINEA } from "@/lib/formas";
 
 const fotos: StaticImageData[] = [esquila, cardado, capitone, reposo];
 
@@ -21,6 +22,8 @@ export function Oficio({ lang }: { lang: Locale }) {
           <Acento texto={t.oficio.titulo} />
         </h2>
       </div>
+      <div className="oficio-recorrido" data-oficio-recorrido="">
+      <div className="oficio-escena" data-oficio-escena="">
       <ol className="oficio-paneles">
         {t.oficio.etapas.map((e, i) => (
           <li key={e.nombre} className="oficio-panel" data-etapa-i={i + 1}>
@@ -40,6 +43,20 @@ export function Oficio({ lang }: { lang: Locale }) {
           </li>
         ))}
       </ol>
+      {/* Índice lateral: solo con las etapas fijadas; la línea del tiempo activo se vuelve onda. */}
+      <ol className="oficio-indice" aria-hidden="true" data-oficio-indice="">
+        {t.oficio.etapas.map((e, i) => (
+          <li key={e.nombre} className="oficio-marca" data-marca={i}>
+            <span className="oficio-marca-num">{String(i + 1).padStart(2, "0")}</span>
+            <svg viewBox="0 0 60 12" className="oficio-onda" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d={LINEA} data-onda="" />
+            </svg>
+            <span>{e.nombre}</span>
+          </li>
+        ))}
+      </ol>
+      </div>
+      </div>
     </section>
   );
 }

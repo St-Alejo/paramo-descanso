@@ -89,6 +89,16 @@ export const en: typeof es = {
       { nombre: "Natural latex", texto: "Vulcanised tree sap with no fillers. It holds you without sinking." },
     ],
   },
+  pelicula: {
+    titulo: "The mattress *inside*",
+    texto: "Keep scrolling: the mattress opens layer by layer, down to the last stitch.",
+    poster: "The whole Páramo mattress on a cream background, before it opens into its layers",
+    tarjetas: [
+      { nombre: "Coconut fibre", dato: "Firm and airy", texto: "A sheet of pressed coconut spreads your weight and lets the mattress breathe inside." },
+      { nombre: "Boyacá wool", dato: "4 cm of fleece", texto: "Shorn in Sogamoso, Iza and Monguí and carded by hand. Warm on frosty nights, cool in the dry spell." },
+      { nombre: "Natural latex", dato: "Tree sap", texto: "Vulcanised with no fillers and pierced to breathe. It holds your hips without sinking." },
+    ],
+  },
   oficio: {
     titulo: "Eleven days, *four* movements",
     etapas: [

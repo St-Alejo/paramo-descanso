@@ -82,8 +82,10 @@ function pasosReveals(): (() => void)[] {
       gsap.from(el, {
         y: 24,
         autoAlpha: 0,
-        duration: 1,
-        ease: "calma",
+        filter: "blur(20px)",
+        duration: 1.3,
+        ease: "sf",
+        clearProps: "filter",
         scrollTrigger: {
           trigger: el,
           start: "top 92%",
@@ -135,6 +137,8 @@ function pasosReveals(): (() => void)[] {
 
   pasos.push(() =>
     gsap.utils.toArray<HTMLElement>("[data-revelar-clip]").forEach((el) => {
+      // Dentro de una escena con Flip la foto ya tiene su propia coreografía.
+      if (el.closest("[data-modo='crece']")) return;
       const img = el.querySelector("img");
       const tl = gsap.timeline({
         scrollTrigger: {

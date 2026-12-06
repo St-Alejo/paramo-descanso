@@ -25,7 +25,7 @@ export function SmoothScroll() {
     let lenis: Lenis | undefined;
     let tick: ((t: number) => void) | undefined;
     if (hayMovimiento()) {
-      lenis = new Lenis({ wheelMultiplier: 0.65, duration: 1.05, autoRaf: false, syncTouch: false });
+      lenis = new Lenis({ wheelMultiplier: 0.6, duration: 1.05, autoRaf: false, syncTouch: false });
       window.__lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       tick = (t: number) => lenis!.raf(t * 1000);

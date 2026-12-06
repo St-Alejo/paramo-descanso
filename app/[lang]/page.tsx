@@ -3,7 +3,7 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { metaPagina } from "@/lib/meta";
 import { Hero } from "@/components/sections/Hero";
 import { Origen } from "@/components/sections/Origen";
-import { Capas } from "@/components/sections/Capas";
+import { Pelicula } from "@/components/sections/Pelicula";
 import { Oficio } from "@/components/sections/Oficio";
 import { Coleccion } from "@/components/sections/Coleccion";
 import { ConfiguradorBreve } from "@/components/sections/ConfiguradorBreve";
@@ -22,7 +22,7 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
     <>
       <Hero lang={lang} />
       <Origen lang={lang} />
-      <Capas lang={lang} />
+      <Pelicula lang={lang} />
       <Oficio lang={lang} />
       <Coleccion lang={lang} />
       <ConfiguradorBreve lang={lang} />

@@ -87,6 +87,16 @@ export const es = {
       { nombre: "Látex natural", texto: "Savia de árbol vulcanizada, sin rellenos. Sostiene sin hundirse." },
     ],
   },
+  pelicula: {
+    titulo: "El colchón por *dentro*",
+    texto: "Sigue bajando: el colchón se abre capa por capa hasta la última puntada.",
+    poster: "El colchón Páramo entero sobre un fondo crema, antes de abrirse en sus capas",
+    tarjetas: [
+      { nombre: "Fibra de coco", dato: "Firme y aireada", texto: "Una lámina de coco prensado reparte el peso y deja que el colchón respire por dentro." },
+      { nombre: "Lana boyacense", dato: "4 cm de vellón", texto: "Esquilada en Sogamoso, Iza y Monguí y cardada a mano. Abriga en la helada y refresca en el veranillo." },
+      { nombre: "Látex natural", dato: "Savia de árbol", texto: "Vulcanizado sin rellenos y perforado para ventilar. Sostiene la cadera sin hundirse." },
+    ],
+  },
   oficio: {
     titulo: "Once días, *cuatro* tiempos",
     etapas: [
