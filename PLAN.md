@@ -374,13 +374,13 @@ _Actualizado: 2026-12-05._
 | F1 Contenido sin animación | Hecha | `ed3038f` |
 | F2 Movimiento (Lenis, reveals, telón, menú, transiciones) | Hecha | `92a1c3e` |
 | F3 Escenas ancladas (manifiesto, oficio, máscara) | Hecha | `95414fc` |
-| F4 Assets 3D con Blender | Siguiente | — |
-| F5 Anatomía R3F, visor y configurador 3D | Pendiente | — |
+| F4 Assets 3D con Blender | Hecha | ver git log |
+| F5 Anatomía R3F, visor y configurador 3D | Siguiente | — |
 | F6 SEO, a11y, Lighthouse, suite completa ×2 | Pendiente | — |
 | F7 README, GitHub, Vercel, pruebas en vivo | Pendiente | — |
 
-**Último paso hecho:** F3 con 39 pruebas E2E en verde (escritorio, tableta y móvil).
-**Siguiente paso:** F4 — modelar en Blender el colchón por capas (GLB ≤ 1,2 MB y LOD ≤ 350 KB), renders de respaldo (`/img/render-*.jpg`, capitoné para `oficio-capitone.jpg`, dormitorio del showroom) y `docs/creditos.md`.
+**Último paso hecho:** F4 — `colchon.glb` 400 KB (17 k triángulos) y `colchon-lod.glb` 31 KB, renders de los tres modelos, explotado y capitoné; `npm run check:assets` en verde.
+**Siguiente paso:** F5 — escena R3F de anatomía (carga diferida, `data-progreso`, niveles alto/medio/estático, `?estatico=1`), visor de producto y configurador conectado al 3D; pruebas #21–#29.
 
 ### Decisiones tomadas durante la ejecución
 
@@ -388,3 +388,7 @@ _Actualizado: 2026-12-05._
 - **Tema del navbar** medido en cada scroll (no con posiciones precalculadas), porque los pins cambian el alto de la página.
 - **Reveals de grupo:** desplazamiento lateral solo en ≥ 1024 px; por debajo, vertical, para no salir del viewport.
 - **Playwright local:** 2 workers, 1 reintento y sin trazas; la máquina se satura con más.
+- **Texturas WebP en lugar de KTX2:** no hay `toktx` en la máquina; con WebP + Meshopt el GLB queda en 400 KB (objetivo 1,2 MB).
+- **Assets 3D por código:** `scripts/blender/colchon.py` genera geometría y texturas (numpy) en Blender sin interfaz, sin tocar la sesión de Blender abierta de Raíz. Los intermedios (`*-raw.glb`, texturas, PNG) no se versionan.
+- **Sin render de dormitorio:** el showroom conserva la foto real `editorial-cuarto.jpg`; un cuarto en CG sencillo se veía peor.
+- **Fuentes de imagen hasta 600 KB:** next/image entrega variantes AVIF/WebP redimensionadas; las fotos con niebla y grano no bajan de ~500 KB sin perder calidad.
