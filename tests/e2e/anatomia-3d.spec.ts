@@ -107,6 +107,8 @@ test("visor de producto: arrastrar rota y «Ver por dentro» alterna la vista ex
   await page.goto("/es/colchones/chingaza");
   const visor = page.getByTestId("visor");
   await visor.scrollIntoViewIfNeeded();
+  // three se monta tras la primera interacción con la página (aquí, mover el puntero).
+  await visor.hover();
   await expect(visor).toHaveAttribute("data-listo", "true", { timeout: 20_000 });
   const caja = (await visor.boundingBox())!;
   const cx = caja.x + caja.width / 2;

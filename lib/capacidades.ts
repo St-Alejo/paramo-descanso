@@ -33,14 +33,39 @@ export function detectarNivel(): Nivel {
   return modesto ? "medio" : "alto";
 }
 
-let cache: { q: string; n: Nivel } | null = null;
-const nivelCliente = (): Nivel => {
-  if (cache?.q !== location.search) cache = { q: location.search, n: detectarNivel() };
-  return cache.n;
-};
-const sinSuscripcion = () => () => {};
+// Crear un contexto WebGL2 cuesta decenas de ms: se mide en un momento ocioso, fuera de la
+// hidratación (TBT), y mientras tanto el nivel es "estatico" (el mismo que pinta el servidor).
+let medido: { q: string; n: Nivel } | null = null;
+let programado = false;
+const oyentes = new Set<() => void>();
 
-/** Nivel 3D: "estatico" en el servidor y en la hidratación; el real después, sin efectos. */
+function programarDeteccion() {
+  if (programado) return;
+  programado = true;
+  const medir = () => {
+    programado = false;
+    medido = { q: location.search, n: detectarNivel() };
+    oyentes.forEach((avisar) => avisar());
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(medir, { timeout: 1500 });
+  else setTimeout(medir, 200);
+}
+
+function suscribir(avisar: () => void) {
+  oyentes.add(avisar);
+  if (medido?.q !== location.search) programarDeteccion();
+  return () => {
+    oyentes.delete(avisar);
+  };
+}
+
+const nivelCliente = (): Nivel => {
+  if (medido?.q === location.search) return medido.n;
+  programarDeteccion();
+  return "estatico";
+};
+
+/** Nivel 3D: "estatico" en el servidor, en la hidratación y hasta medir en un momento ocioso. */
 export function useNivel(): Nivel {
-  return useSyncExternalStore(sinSuscripcion, nivelCliente, () => "estatico");
+  return useSyncExternalStore(suscribir, nivelCliente, () => "estatico");
 }

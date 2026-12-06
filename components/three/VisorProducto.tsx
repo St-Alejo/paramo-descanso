@@ -29,16 +29,33 @@ export function VisorProducto({ lang, slug, config }: Props) {
   const invalidar = useRef<() => void>(() => {});
   const objetivo = useRef<EstadoColchon>({ explosion: 0, ...GROSORES[slug], firmeza: modelo.firmezaBase });
 
+  // three (~250 KB gzip) se pide cuando el visor está cerca y la persona ya interactuó con la
+  // página: la carga inicial no paga ese coste y, mientras tanto, se ve el render como póster.
   useEffect(() => {
     if (nivel === "estatico" || !caja.current) return;
+    let visible = false;
+    let interaccion = false;
+    const eventos = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+    const probar = () => {
+      if (!visible || !interaccion) return;
+      setMontar(true);
+      limpiar();
+    };
+    const alInteractuar = () => {
+      interaccion = true;
+      probar();
+    };
     const io = new IntersectionObserver((e) => {
-      if (e.some((x) => x.isIntersecting)) {
-        setMontar(true);
-        io.disconnect();
-      }
+      visible = e.some((x) => x.isIntersecting);
+      probar();
     }, { rootMargin: "100% 0px" });
+    const limpiar = () => {
+      io.disconnect();
+      eventos.forEach((ev) => removeEventListener(ev, alInteractuar));
+    };
+    eventos.forEach((ev) => addEventListener(ev, alInteractuar, { passive: true, once: true }));
     io.observe(caja.current);
-    return () => io.disconnect();
+    return limpiar;
   }, [nivel]);
 
   // El configurador cambia firmeza y grosores; la vista explotada separa las capas.
@@ -80,6 +97,9 @@ export function VisorProducto({ lang, slug, config }: Props) {
       <div className="aspect-[4/3] w-full md:aspect-[16/8]">
         {tresD ? (
           <div className="absolute inset-0 cursor-grab active:cursor-grabbing" role="img" aria-label={`${t.visorAlt} ${modelo.nombre}`}>
+            {!listo && (
+              <Image src={modelo.imagen} alt="" fill sizes="(min-width: 768px) 90vw, 100vw" quality={70} className="object-cover" data-testid="visor-poster" />
+            )}
             {montar && url && (
               <VisorLienzo
                 nivel={nivel}

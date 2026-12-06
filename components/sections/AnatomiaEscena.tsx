@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
 import { useNivel, type Nivel } from "@/lib/capacidades";
-import { registrarGsap, ScrollTrigger } from "@/lib/motion";
 import { Acento, plano } from "@/components/ui/Acento";
 import type { EstadoAnatomia } from "@/components/three/EscenaAnatomia";
 import { URL_MODELO, cargarModelo } from "@/components/three/datos";
@@ -23,6 +22,10 @@ const VERSOS: [number, number][] = [
   [0.84, 0.92],
   [0.92, 1.01],
 ];
+/** GSAP llega en el chunk de movimiento diferido; aquí se pide bajo demanda (misma instancia). */
+const motion = () => import("@/lib/motion");
+const refrescar = () => void motion().then((m) => m.ScrollTrigger.refresh());
+
 const activo = (tramos: [number, number][], p: number) => tramos.findIndex(([a, b]) => p >= a && p < b);
 
 /**
@@ -51,7 +54,7 @@ export function AnatomiaEscena({ lang }: { lang: Locale }) {
     }
     s.dataset.modo = "3d";
     s.dataset.nivel = nivel;
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const raf = requestAnimationFrame(refrescar);
     return () => {
       cancelAnimationFrame(raf);
       delete s.dataset.modo;
@@ -78,7 +81,6 @@ export function AnatomiaEscena({ lang }: { lang: Locale }) {
   // Un solo ScrollTrigger escribe el progreso; tarjetas y versos se activan por tramos.
   useEffect(() => {
     if (nivel === "estatico" || !recorrido.current) return;
-    registrarGsap();
     const el = recorrido.current;
     const s = seccion()!;
     const tarjetas = [...el.querySelectorAll<HTMLElement>("[data-tarjeta]")];
@@ -92,17 +94,25 @@ export function AnatomiaEscena({ lang }: { lang: Locale }) {
       tarjetas.forEach((c, i) => (c.dataset.activa = String(i === ti)));
       versos.forEach((c, i) => (c.dataset.activa = String(i === vi)));
     };
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top top",
-      end: "bottom bottom",
-      invalidateOnRefresh: true,
-      onUpdate: (self) => aplicar(self.progress),
-      onRefresh: (self) => aplicar(self.progress),
+    let vivo = true;
+    let st: { kill(): void } | null = null;
+    motion().then(({ registrarGsap, ScrollTrigger }) => {
+      if (!vivo) return;
+      registrarGsap();
+      const t = ScrollTrigger.create({
+        trigger: el,
+        start: "top top",
+        end: "bottom bottom",
+        invalidateOnRefresh: true,
+        onUpdate: (self) => aplicar(self.progress),
+        onRefresh: (self) => aplicar(self.progress),
+      });
+      st = t;
+      aplicar(t.progress);
     });
-    aplicar(st.progress);
     return () => {
-      st.kill();
+      vivo = false;
+      st?.kill();
       delete s.dataset.progreso;
     };
   }, [nivel]);
@@ -114,7 +124,7 @@ export function AnatomiaEscena({ lang }: { lang: Locale }) {
   const onFallo = useCallback(() => {
     setMontar(false);
     setFallo(true);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    requestAnimationFrame(refrescar);
   }, []);
 
   useEffect(() => {
