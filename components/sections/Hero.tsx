@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import hero from "@/public/img/hero-paramo.jpg";
 import { getDict, ruta, type Locale } from "@/lib/i18n";
-import { Acento, plano } from "@/components/ui/Acento";
+import { PalabrasEnMascara, plano } from "@/components/ui/Acento";
 import { Sello } from "@/components/ui/Sello";
 
 export function Hero({ lang }: { lang: Locale }) {
@@ -33,16 +33,16 @@ export function Hero({ lang }: { lang: Locale }) {
 
       <div className="contenedor relative z-10 mt-auto grid gap-10 pb-12 pt-36 md:grid-cols-[1fr_auto] md:items-end md:pb-16">
         <div data-hero-texto="">
-          <p className="t-etiqueta mb-6 text-bruma" data-hero-in="">
+          <p className="t-etiqueta mb-6 text-bruma" data-hero-in="" style={{ "--i": 0 } as React.CSSProperties}>
             {t.hero.etiqueta}
           </p>
-          <h1 className="t-display max-w-[11ch]" data-split="hero" aria-label={plano(t.hero.titulo)}>
-            <Acento texto={t.hero.titulo} />
+          <h1 className="t-display max-w-[11ch]" data-hero-titulo="" aria-label={plano(t.hero.titulo)}>
+            <PalabrasEnMascara texto={t.hero.titulo} />
           </h1>
-          <p className="t-lead mt-7 max-w-[42ch] text-niebla/85" data-hero-in="">
+          <p className="t-lead mt-7 max-w-[42ch] text-niebla/85" data-hero-in="" style={{ "--i": 1 } as React.CSSProperties}>
             {t.hero.texto}
           </p>
-          <div className="mt-9 flex flex-wrap gap-3" data-hero-in="">
+          <div className="mt-9 flex flex-wrap gap-3" data-hero-in="" style={{ "--i": 2 } as React.CSSProperties}>
             <Link href={ruta(lang, "showroom")} className="boton boton-claro" data-testid="cta-hero">
               {t.hero.cta}
             </Link>
@@ -51,7 +51,7 @@ export function Hero({ lang }: { lang: Locale }) {
             </Link>
           </div>
         </div>
-        <div className="flex items-end justify-between gap-8 md:flex-col md:items-end" data-hero-in="">
+        <div className="flex items-end justify-between gap-8 md:flex-col md:items-end" data-hero-in="" style={{ "--i": 3 } as React.CSSProperties}>
           <Sello texto={t.hero.sello} className="w-24 text-frailejon md:w-32" />
           <span className="t-etiqueta flex items-center gap-3 text-bruma">
             {t.comun.desliza}

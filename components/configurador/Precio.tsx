@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatoCOP } from "@/lib/precio";
-import { gsap, hayMovimiento } from "@/lib/motion";
 import type { Locale } from "@/lib/i18n";
 
 /** Precio con conteo suave (0.5 s) al cambiar; el texto final siempre es exacto. */
@@ -16,24 +15,20 @@ export function Precio({ valor, lang }: { valor: number; lang: Locale }) {
     if (!el) return;
     const desde = previo.current;
     previo.current = valor;
-    if (desde === valor || !hayMovimiento()) {
+    if (desde === valor || !document.documentElement.classList.contains("mov")) {
       el.textContent = formatoCOP(valor, lang);
       return;
     }
-    const obj = { v: desde };
-    const tw = gsap.to(obj, {
-      v: valor,
-      duration: 0.5,
-      ease: "power2.out",
-      onUpdate: () => {
-        el.textContent = formatoCOP(Math.round(obj.v / 1000) * 1000, lang);
-      },
-      onComplete: () => {
-        el.textContent = formatoCOP(valor, lang);
-      },
+    // Conteo con rAF (ease-out, 0.5 s): no hace falta GSAP para esto.
+    const inicio = performance.now();
+    let raf = requestAnimationFrame(function paso(ahora) {
+      const t = Math.min(1, (ahora - inicio) / 500);
+      const v = desde + (valor - desde) * (1 - (1 - t) * (1 - t));
+      el.textContent = formatoCOP(t < 1 ? Math.round(v / 1000) * 1000 : valor, lang);
+      if (t < 1) raf = requestAnimationFrame(paso);
     });
     return () => {
-      tw.kill();
+      cancelAnimationFrame(raf);
       el.textContent = formatoCOP(valor, lang);
     };
   }, [valor, lang]);

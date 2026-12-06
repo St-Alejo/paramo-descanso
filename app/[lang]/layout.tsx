@@ -1,27 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Schibsted_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SITE_URL, getDict, isLocale, locales } from "@/lib/i18n";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { Animaciones } from "@/components/motion/Animaciones";
-import { TransicionPagina } from "@/components/motion/TransicionPagina";
 import { Telon } from "@/components/motion/Telon";
+import { MovimientoDiferido } from "@/components/motion/MovimientoDiferido";
+import { fraunces, schibsted } from "../fuentes";
 import "../globals.css";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT", "WONK"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -47,8 +32,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
-// Se ejecuta antes del primer pintado: marca si hay movimiento y si toca el telón.
-const scriptCabecera = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,e=/[?&]estatico=1/.test(location.search);if(!r){d.classList.add('mov')}if(!r&&!e&&!sessionStorage.getItem('paramo-telon')){d.classList.add('telon')}}catch(x){}})();`;
+// Se ejecuta antes del primer pintado: marca si hay movimiento y si toca el telón, y retira
+// el telón cuando termina su animación CSS (sin esperar al chunk de movimiento).
+const scriptCabecera = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,e=/[?&]estatico=1/.test(location.search);if(!r){d.classList.add('mov')}if(!r&&!e&&!sessionStorage.getItem('paramo-telon')){d.classList.add('telon','con-telon');var t=performance.now(),o=function(n,f){document.addEventListener(n,function h(v){if(v.animationName==='telon-sube'){document.removeEventListener(n,h);f()}})};o('animationstart',function(){dispatchEvent(new Event('paramo:telon-sube'))});o('animationend',function(){d.classList.remove('telon');d.dataset.telon=String(Math.round(performance.now()-t));try{sessionStorage.setItem('paramo-telon','1')}catch(x){}dispatchEvent(new Event('paramo:telon-fuera'))})}}catch(x){}})();`;
 
 export default async function LayoutIdioma({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
@@ -72,9 +58,7 @@ export default async function LayoutIdioma({ children, params }: LayoutProps<"/[
         </main>
         <Footer lang={lang} />
         <Telon texto={t.telon} />
-        <TransicionPagina />
-        <SmoothScroll />
-        <Animaciones />
+        <MovimientoDiferido />
       </body>
     </html>
   );

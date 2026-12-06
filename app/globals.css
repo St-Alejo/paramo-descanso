@@ -425,29 +425,65 @@ html:not(.telon) #telon {
   }
 }
 
-/* Portada: con movimiento, el titular espera a la entrada (respaldo a los 3 s si falla JS) */
-html.mov [data-split="hero"],
-html.mov [data-hero-in] {
-  visibility: hidden;
-  animation: mostrar-respaldo 0s 3s forwards;
+/* Portada: entrada en CSS, sin esperar a JS (el titular es el LCP). Bajo el telón no hay
+   entrada: el telón al subir ya es la revelación. */
+.mascara-palabra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.08em 0.14em;
+  margin: 0 -0.08em -0.14em;
 }
-[data-entrada="lista"] [data-split="hero"],
-[data-entrada="lista"] [data-hero-in] {
-  animation: none;
+.mascara-palabra > span {
+  display: inline-block;
 }
-@keyframes mostrar-respaldo {
-  to {
-    visibility: visible;
+html.mov:not(.con-telon) .mascara-palabra > span {
+  animation: palabra-sube 1.4s var(--ease-calma) both;
+  animation-delay: calc(0.1s + var(--i) * 0.045s);
+}
+html.mov:not(.con-telon) [data-hero-in] {
+  animation: hero-in 1s var(--ease-calma) both;
+  animation-delay: calc(0.5s + var(--i) * 0.1s);
+}
+@keyframes palabra-sube {
+  from {
+    transform: translateY(110%);
   }
 }
-/* Telón: si JS no lo retira, se va solo */
-html.telon #telon {
-  animation: telon-respaldo 0.6s 2.6s forwards;
+/* Desde 0.01 y no 0: un elemento con opacidad 0 vuelve a contarse como LCP al reaparecer. */
+@keyframes hero-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(24px);
+  }
 }
-@keyframes telon-respaldo {
+/* Telón en CSS puro (≤ 1.2 s): no espera al chunk de movimiento, así el LCP no depende de JS.
+   El script de cabecera escucha su animationend para retirar html.telon y avisar a la portada. */
+html.telon #telon {
+  animation: telon-sube 0.75s var(--ease-telon) 0.45s forwards;
+}
+html.telon #telon :is(path, circle) {
+  animation: telon-trazo 0.7s var(--ease-calma) both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+html.telon #telon [data-telon-texto] {
+  animation: telon-texto 0.5s ease-out 0.1s both;
+}
+@keyframes telon-sube {
   to {
     clip-path: inset(0 0 100% 0);
     visibility: hidden;
+  }
+}
+@keyframes telon-trazo {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes telon-texto {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 .linea {

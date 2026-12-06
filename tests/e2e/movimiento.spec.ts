@@ -14,9 +14,10 @@ test("telón: aparece en la primera visita, se va en ≤ 1.5 s y no vuelve en la
   await page.waitForTimeout(1800);
   const h1 = await page.locator("h1").evaluate((el) => getComputedStyle(el).visibility);
   expect(h1).toBe("visible");
-  const palabras = await page.locator("h1 div div, h1 .linea > *").evaluateAll((els) =>
+  const palabras = await page.locator("h1 .mascara-palabra > span").evaluateAll((els) =>
     els.map((e) => new DOMMatrix(getComputedStyle(e).transform).m42),
   );
+  expect(palabras.length).toBeGreaterThan(2);
   for (const y of palabras) expect(Math.abs(y)).toBeLessThan(1);
   await page.reload();
   await expect(telon).toBeHidden();
