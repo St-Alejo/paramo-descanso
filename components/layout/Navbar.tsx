@@ -7,6 +7,7 @@ import { getDict, ruta, type Locale } from "@/lib/i18n";
 import { itemsMenu } from "@/lib/navegacion";
 import { Emblema, Logo } from "@/components/ui/Emblema";
 import { SelectorIdioma } from "./SelectorIdioma";
+import { temaNavbar } from "@/lib/temaNavbar";
 
 export function Navbar({ lang }: { lang: Locale }) {
   const t = getDict(lang);
@@ -27,6 +28,9 @@ export function Navbar({ lang }: { lang: Locale }) {
     setRutaPrevia(pathname);
     setAbierto(false);
   }
+
+  // Tema claro/oscuro según la sección de debajo, desde la hidratación y en cada ruta.
+  useEffect(() => temaNavbar(), [pathname]);
 
   // Fondo inerte, scroll bloqueado, Esc y trampa de foco.
   useEffect(() => {

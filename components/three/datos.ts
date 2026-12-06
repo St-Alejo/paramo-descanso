@@ -2,14 +2,7 @@
  * Datos del modelo 3D sin dependencias de three: se pueden importar desde componentes
  * del bundle inicial sin arrastrar el chunk 3D.
  */
-export const URL_MODELO = { alto: "/modelos/colchon.glb", medio: "/modelos/colchon-lod.glb" } as const;
-
-/** Grosor de lana y látex de cada modelo (m). */
-export const GROSORES = {
-  oceta: { latex: 0.14, lana: 0.03 },
-  chingaza: { latex: 0.16, lana: 0.04 },
-  sumapaz: { latex: 0.18, lana: 0.07 },
-} as const;
+export const URL_MODELO = { alto: "/modelos/colchon.glb", medio: "/modelos/colchon.glb" } as const;
 
 const cache = new Map<string, Promise<string>>();
 

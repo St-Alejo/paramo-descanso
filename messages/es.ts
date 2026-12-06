@@ -11,7 +11,7 @@ export const es = {
       },
       materiales: {
         t: "Materiales",
-        d: "Por dentro de un colchón Páramo: algodón orgánico, lana de páramo, látex natural, yute y pino reforestado.",
+        d: "Por dentro de un colchón Páramo: funda capitoné de algodón orgánico, fibra de coco, lana boyacense y látex natural.",
       },
       taller: {
         t: "El taller",
@@ -62,52 +62,61 @@ export const es = {
   },
   telon: "Páramo, casa de descanso",
   hero: {
-    etiqueta: "Colchones hechos a mano · Bogotá",
-    titulo: "Dormir como *duerme* la montaña",
+    titulo: "Duerme como la *montaña*",
     texto:
-      "Lana de oveja boyacense y látex natural, cosidos a mano en nuestro taller. Se prueban con cita, sin afán.",
+      "Colchones de lana boyacense y látex natural, cosidos a mano en Bogotá. Se prueban con cita, sin afán.",
     cta: "Agendar cita privada",
     cta2: "Ver la colección",
-    alt: "Ladera de páramo cubierta de niebla al amanecer",
-    sello: "lana · látex · tiempo · ",
+    alt: "Dormitorio cálido con una cama de colchón capitoné frente a un ventanal que da al páramo al atardecer",
   },
-  manifiesto: {
-    etiqueta: "(01) El origen",
-    titulo: "Donde nace el agua, *nace* el descanso",
+  origen: {
+    titulo: "La lana baja del *páramo*",
     texto:
       "A 3.200 metros la lana crece densa para aguantar la helada. Esa misma fibra regula tu temperatura toda la noche: abriga cuando baja el frío y deja salir el calor cuando sobra.",
-    alt: "Frailejones en flor en un páramo colombiano bajo nubes bajas",
+    dato: "Catorce familias de Sogamoso, Iza y Monguí nos venden el vellón entero, una vez al año.",
+    alt: "Páramo dorado al amanecer, con frailejones en primer plano y niebla en los valles",
+  },
+  capas: {
+    titulo: "Cuatro capas, *cero* pegantes",
+    texto: "Por dentro no hay espumas: cuatro materiales que se sostienen solo con 216 puntadas.",
+    alt: "Colchón Páramo separado en sus cuatro capas: funda capitoné, fibra de coco, lana boyacense y látex natural",
+    items: [
+      { nombre: "Funda capitoné", texto: "Algodón orgánico atravesado por 216 puntadas. Se quita y se lava." },
+      { nombre: "Fibra de coco", texto: "Una lámina firme y aireada que reparte el peso y deja respirar." },
+      { nombre: "Lana boyacense", texto: "Cuatro centímetros de vellón cardado a mano: abriga en la helada y refresca en el veranillo." },
+      { nombre: "Látex natural", texto: "Savia de árbol vulcanizada, sin rellenos. Sostiene sin hundirse." },
+    ],
   },
   oficio: {
-    etiqueta: "(02) El oficio",
-    titulo: "Cuatro *tiempos*, once días",
+    titulo: "Once días, *cuatro* tiempos",
     etapas: [
       {
         nombre: "Esquila",
         texto:
           "Una vez al año, en verano. Compramos el vellón entero a catorce familias de Sogamoso, Iza y Monguí.",
-        alt: "Oveja sobre una ladera con niebla",
+        alt: "Manos esquilando una oveja sobre el páramo dorado",
       },
       {
         nombre: "Cardado",
         texto:
           "Lavamos con agua tibia y jabón de coco; cardamos a mano hasta que la lana se vuelve nube.",
-        alt: "Artesana separando lana cruda con las manos",
+        alt: "Lana lavada y cardada vista de cerca",
       },
       {
         nombre: "Capitoné",
         texto: "216 puntadas atraviesan el colchón de lado a lado. Ninguna lleva pegante.",
-        alt: "Detalle del acolchado capitoné de un colchón Páramo",
+        alt: "Manos de artesano cosiendo el capitoné de un colchón con una aguja larga",
       },
       {
         nombre: "Reposo",
         texto: "Cada pieza descansa 48 horas antes de salir del taller. Como el pan.",
-        alt: "Cama tendida con lino claro junto a una ventana",
+        alt: "Colchones apilados que reposan en el taller junto a una ventana",
       },
     ],
   },
   voces: {
-    etiqueta: "(03) Quienes ya duermen aquí",
+    etiqueta: "Quienes ya duermen aquí",
+    alt: "Mantas de lana a cuadros y sábanas de lino dobladas sobre un banco de piedra, con luz de tarde",
     titulo: "Lo que se dice *en voz baja*",
     items: [
       {
@@ -130,20 +139,8 @@ export const es = {
       },
     ],
   },
-  editorial: {
-    palabra: "Calma",
-    titulo: "Tres colchones. Una sola forma de hacerlos.",
-    texto:
-      "Sin espumas de petróleo, sin pegantes, sin prisa. Cambia la firmeza y el grosor de la lana; el oficio es el mismo.",
-    cta: "Conocer la colección",
-    alts: [
-      "Frailejón solitario en un sendero de páramo",
-      "Habitación blanca con cama deshecha y luz de mañana",
-      "Pradera de páramo envuelta en niebla",
-    ],
-  },
   anatomia: {
-    etiqueta: "(04) Por dentro",
+    etiqueta: "Por dentro",
     titulo: "Capa por *capa*",
     capas: [
       {
@@ -173,12 +170,12 @@ export const es = {
   },
   coleccion: {
     marquee: "lana · látex · algodón · madera · tiempo · ",
-    etiqueta: "(05) La colección",
+    etiqueta: "La colección",
     titulo: "La *colección*",
     tabsLabel: "Modelos de colchón",
   },
   configurador: {
-    etiqueta: "(06) A tu medida",
+    etiqueta: "A tu medida",
     titulo: "Elige cómo quieres *caer*",
     modelo: "Modelo",
     firmeza: "Firmeza",
@@ -195,7 +192,7 @@ export const es = {
     corte: "Corte transversal del colchón configurado",
   },
   showroom: {
-    etiqueta: "(07) Ven a acostarte",
+    etiqueta: "Ven a acostarte",
     titulo: "Con cita, *sin afán*",
     texto:
       "Cuarenta y cinco minutos solo para ti en una casa de Quinta Camacho. Te acuestas en los tres modelos, con té de coca o café de Nariño.",
@@ -219,7 +216,7 @@ export const es = {
     },
   },
   faq: {
-    etiqueta: "(08) Preguntas",
+    etiqueta: "Preguntas",
     titulo: "Antes de *dormir*",
     verTodas: "Ver todas las preguntas",
     items: [
@@ -293,7 +290,7 @@ export const es = {
       etiqueta: "Materiales",
       titulo: "Lo que hay *dentro*",
       texto:
-        "Seis capas, ninguna sintética. Aquí está cada una, de arriba abajo, y de dónde viene.",
+        "Cuatro capas, ninguna sintética. Aquí está cada una, de arriba abajo, y de dónde viene.",
       capasExtra: [
         { nombre: "Entretela de lino", texto: "Una gasa fina que mantiene la lana en su sitio sin pegante." },
         { nombre: "Malla de yute", texto: "Separa el látex de la madera y deja circular el aire." },

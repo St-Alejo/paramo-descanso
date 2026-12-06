@@ -48,7 +48,7 @@ function Grupo<T extends string>({
               onChange={() => onChange(o)}
               className="peer absolute inset-0 cursor-pointer opacity-0"
             />
-            <span className="pointer-events-none flex min-h-11 items-center rounded-full border border-current/25 px-4 text-[0.95rem] transition-colors duration-500 ease-[var(--ease-hover)] peer-checked:border-current peer-checked:bg-current/10 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ocre">
+            <span className="pointer-events-none flex min-h-11 items-center rounded-full bg-current/[0.07] px-4 text-[0.95rem] transition-colors duration-500 ease-[var(--ease-hover)] peer-checked:bg-turba peer-checked:text-niebla peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ocre">
               {etiqueta(o)}
             </span>
           </label>
@@ -171,7 +171,7 @@ export function Configurador({ lang, modeloFijo, idPrefijo = "cfg", onCambio }: 
         />
       </form>
 
-      <aside className="flex flex-col gap-6 rounded-[4px] border border-current/15 p-6 md:p-8" aria-live="polite">
+      <aside className="flex flex-col gap-6 rounded-md bg-niebla/75 p-6 md:p-8" aria-live="polite">
         <CorteColchon
           firmeza={cfg.firmeza}
           firmezaB={cfg.firmezaB}
@@ -187,7 +187,7 @@ export function Configurador({ lang, modeloFijo, idPrefijo = "cfg", onCambio }: 
           </p>
           <p className="mt-1 text-sm opacity-75">{medidas[cfg.tamano]}</p>
         </div>
-        <div className="flex items-baseline justify-between gap-4 border-t border-current/15 pt-5">
+        <div className="flex items-baseline justify-between gap-4 pt-5">
           <span className="t-etiqueta opacity-75">{c.total}</span>
           <Precio valor={precio} lang={lang} />
         </div>

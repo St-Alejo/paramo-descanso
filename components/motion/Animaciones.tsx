@@ -11,40 +11,11 @@ import {
 } from "@/lib/motion";
 import { escenas } from "./escenas";
 
-/** Tema del navbar según la sección que tiene debajo (funciona también sin movimiento). */
-function temaNavbar() {
-  const nav = document.getElementById("navbar");
-  if (!nav) return () => {};
-  // Se mide en cada cuadro con scroll: no depende de posiciones calculadas antes de que la página se asiente.
-  let pendiente = false;
-  const medir = () => {
-    pendiente = false;
-    const y = (nav.offsetHeight || 72) / 2;
-    const oscuro = [
-      ...document.querySelectorAll("[data-tema-seccion='oscuro']"),
-    ].some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.height > 0 && r.top <= y && r.bottom > y;
-    });
-    const tema = oscuro ? "oscuro" : "claro";
-    if (nav.dataset.tema !== tema) nav.dataset.tema = tema;
-  };
-  const programar = () => {
-    if (!pendiente) {
-      pendiente = true;
-      requestAnimationFrame(medir);
-    }
-  };
-  medir();
-  window.addEventListener("scroll", programar, { passive: true });
-  window.addEventListener("resize", programar);
-  ScrollTrigger.addEventListener("refresh", programar);
-  return () => {
-    window.removeEventListener("scroll", programar);
-    window.removeEventListener("resize", programar);
-    ScrollTrigger.removeEventListener("refresh", programar);
-    nav.dataset.tema = "claro";
-  };
+/** Tras un refresh de ScrollTrigger los pins cambian la página: el navbar vuelve a medir su tema. */
+function temaTrasRefresh() {
+  const avisar = () => window.dispatchEvent(new Event("paramo:tema"));
+  ScrollTrigger.addEventListener("refresh", avisar);
+  return () => ScrollTrigger.removeEventListener("refresh", avisar);
 }
 
 /**
@@ -71,7 +42,7 @@ function pasosReveals(): (() => void)[] {
             scrollTrigger: {
               trigger: el,
               start: "top 88%",
-              toggleActions: "play none none reverse",
+              toggleActions: "play none none none",
             },
           }),
       });
@@ -116,7 +87,7 @@ function pasosReveals(): (() => void)[] {
         scrollTrigger: {
           trigger: el,
           start: "top 92%",
-          toggleActions: "play none none reverse",
+          toggleActions: "play none none none",
         },
       });
     }),
@@ -137,7 +108,7 @@ function pasosReveals(): (() => void)[] {
         scrollTrigger: {
           trigger: grupo,
           start: "top 88%",
-          toggleActions: "play none none reverse",
+          toggleActions: "play none none none",
         },
       });
     }),
@@ -273,7 +244,7 @@ function entradaHero() {
   if (texto)
     gsap.to(texto, {
       yPercent: -12,
-      autoAlpha: 0.15,
+      autoAlpha: 0,
       ease: "none",
       scrollTrigger: {
         trigger: hero,
@@ -335,7 +306,7 @@ export function Animaciones() {
     let quitarTema = () => {};
     let vivo = true;
     const raf = requestAnimationFrame(async () => {
-      quitarTema = temaNavbar();
+      quitarTema = temaTrasRefresh();
       mm.add(mq.movimiento, entradaHero);
       escenas(mm);
       for (const paso of pasosReveals()) {

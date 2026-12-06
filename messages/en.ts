@@ -13,7 +13,7 @@ export const en: typeof es = {
       },
       materiales: {
         t: "Materials",
-        d: "Inside a Páramo mattress: organic cotton, páramo wool, natural latex, jute and reforested pine.",
+        d: "Inside a Páramo mattress: a tufted organic-cotton cover, coconut fibre, Boyacá wool and natural latex.",
       },
       taller: {
         t: "The workshop",
@@ -64,50 +64,59 @@ export const en: typeof es = {
   },
   telon: "Páramo, house of rest",
   hero: {
-    etiqueta: "Handmade mattresses · Bogotá",
-    titulo: "Sleep the way the mountain *sleeps*",
+    titulo: "Sleep like the *mountain*",
     texto:
-      "Boyacá sheep's wool and natural latex, hand-stitched in our workshop. Tried by appointment, never in a hurry.",
+      "Mattresses of Boyacá wool and natural latex, hand-stitched in Bogotá. Tried by appointment, never in a hurry.",
     cta: "Book a private visit",
     cta2: "See the collection",
-    alt: "Páramo hillside covered in mist at dawn",
-    sello: "wool · latex · time · ",
+    alt: "Warm bedroom with a tufted mattress facing a large window onto the páramo at sunset",
   },
-  manifiesto: {
-    etiqueta: "(01) Origin",
-    titulo: "Where water is born, rest *begins*",
+  origen: {
+    titulo: "Wool from the *páramo*",
     texto:
       "At 3,200 metres wool grows dense to endure the frost. That same fibre regulates your temperature all night: it keeps you warm when the cold drops and lets heat out when there is too much.",
-    alt: "Flowering frailejones on a Colombian páramo under low clouds",
+    dato: "Fourteen families in Sogamoso, Iza and Monguí sell us the whole fleece, once a year.",
+    alt: "Golden páramo at dawn, with frailejones in the foreground and mist in the valleys",
+  },
+  capas: {
+    titulo: "Four layers, *zero* glue",
+    texto: "No foam inside: four materials held together only by 216 stitches.",
+    alt: "Páramo mattress split into its four layers: tufted cover, coconut fibre, Boyacá wool and natural latex",
+    items: [
+      { nombre: "Tufted cover", texto: "Organic cotton pierced by 216 stitches. It comes off and goes in the wash." },
+      { nombre: "Coconut fibre", texto: "A firm, airy sheet that spreads your weight and lets the mattress breathe." },
+      { nombre: "Boyacá wool", texto: "Four centimetres of hand-carded fleece: warm in the frost, cool in the dry season." },
+      { nombre: "Natural latex", texto: "Vulcanised tree sap with no fillers. It holds you without sinking." },
+    ],
   },
   oficio: {
-    etiqueta: "(02) The craft",
-    titulo: "Four *movements*, eleven days",
+    titulo: "Eleven days, *four* movements",
     etapas: [
       {
         nombre: "Shearing",
         texto: "Once a year, in summer. We buy the whole fleece from fourteen families in Sogamoso, Iza and Monguí.",
-        alt: "A sheep on a misty hillside",
+        alt: "Hands shearing a sheep on the golden páramo",
       },
       {
         nombre: "Carding",
         texto: "Washed in warm water and coconut soap, carded by hand until the wool turns to cloud.",
-        alt: "Artisan separating raw wool by hand",
+        alt: "Close-up of washed, carded wool",
       },
       {
         nombre: "Tufting",
         texto: "216 stitches run through the mattress side to side. None of them uses glue.",
-        alt: "Close-up of the tufted quilting of a Páramo mattress",
+        alt: "An artisan's hands stitching the tufting of a mattress with a long needle",
       },
       {
         nombre: "Resting",
         texto: "Every piece rests 48 hours before leaving the workshop. Like bread.",
-        alt: "A bed made with light linen by a window",
+        alt: "Stacked mattresses resting in the workshop by a window",
       },
     ],
   },
   voces: {
-    etiqueta: "(03) Those who already sleep here",
+    etiqueta: "Those who already sleep here",
+    alt: "Checked wool blankets and folded linen sheets on a stone bench in afternoon light",
     titulo: "What people say *quietly*",
     items: [
       {
@@ -129,20 +138,8 @@ export const en: typeof es = {
       },
     ],
   },
-  editorial: {
-    palabra: "Calm",
-    titulo: "Three mattresses. One way of making them.",
-    texto:
-      "No petroleum foams, no glue, no hurry. The firmness and the wool thickness change; the craft stays the same.",
-    cta: "Meet the collection",
-    alts: [
-      "A lone frailejón on a páramo trail",
-      "White bedroom with an unmade bed in morning light",
-      "Páramo grassland wrapped in mist",
-    ],
-  },
   anatomia: {
-    etiqueta: "(04) Inside",
+    etiqueta: "Inside",
     titulo: "Layer by *layer*",
     capas: [
       { nombre: "Organic cotton cover", texto: "Woven in Medellín. Zips off, washes clean." },
@@ -156,12 +153,12 @@ export const en: typeof es = {
   },
   coleccion: {
     marquee: "wool · latex · cotton · timber · time · ",
-    etiqueta: "(05) The collection",
+    etiqueta: "The collection",
     titulo: "The *collection*",
     tabsLabel: "Mattress models",
   },
   configurador: {
-    etiqueta: "(06) Made to measure",
+    etiqueta: "Made to measure",
     titulo: "Choose how you want to *land*",
     modelo: "Model",
     firmeza: "Firmness",
@@ -178,7 +175,7 @@ export const en: typeof es = {
     corte: "Cross-section of the configured mattress",
   },
   showroom: {
-    etiqueta: "(07) Come lie down",
+    etiqueta: "Come lie down",
     titulo: "By appointment, *never rushed*",
     texto:
       "Forty-five minutes just for you in a Quinta Camacho house. Lie down on all three models, with coca tea or Nariño coffee.",
@@ -202,7 +199,7 @@ export const en: typeof es = {
     },
   },
   faq: {
-    etiqueta: "(08) Questions",
+    etiqueta: "Questions",
     titulo: "Before you *sleep*",
     verTodas: "See all questions",
     items: [
@@ -275,7 +272,7 @@ export const en: typeof es = {
     materiales: {
       etiqueta: "Materials",
       titulo: "What's *inside*",
-      texto: "Six layers, none of them synthetic. Here is each one, from top to bottom, and where it comes from.",
+      texto: "Four layers, none of them synthetic. Here is each one, from top to bottom, and where it comes from.",
       capasExtra: [
         { nombre: "Linen interlining", texto: "A fine gauze that keeps the wool in place without glue." },
         { nombre: "Jute mesh", texto: "Separates latex from wood and lets air flow." },

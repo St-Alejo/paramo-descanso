@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import cardado from "@/public/img/oficio-cardado.jpg";
+import cardado from "@/public/img/v2/lana.webp";
 import { getDict } from "@/lib/i18n";
 import { metaPagina } from "@/lib/meta";
 import { leerLang } from "@/lib/pagina";

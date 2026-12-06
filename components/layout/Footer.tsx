@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getDict, ruta, type Locale } from "@/lib/i18n";
 import { itemsMenu } from "@/lib/navegacion";
 import { MAPA, WHATSAPP_VISIBLE, enlaceWhatsApp } from "@/lib/whatsapp";
-import { Emblema } from "@/components/ui/Emblema";
+import Image from "next/image";
+import paramo from "@/public/img/v2/paramo-dorado.webp";
 import { SelectorIdioma } from "./SelectorIdioma";
 import { VolverArriba } from "./VolverArriba";
 
@@ -10,7 +11,7 @@ export function Footer({ lang }: { lang: Locale }) {
   const t = getDict(lang);
   return (
     <footer id="pie" data-tema-seccion="oscuro" className="oscuro grano relative overflow-hidden" data-fondo-menu="">
-      <div className="contenedor pb-10 pt-20 md:pt-28">
+      <div className="contenedor pb-16 pt-20 md:pt-28">
         <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(3,1fr)]">
           <div className="flex flex-col gap-5">
             <p className="t-h3 max-w-[14ch]">{t.footer.lema}</p>
@@ -65,22 +66,22 @@ export function Footer({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        <div className="relative mt-16 flex items-end justify-center md:mt-24">
-          <Emblema
-            className="pie-emblema w-[min(78vw,34rem)] text-frailejon"
-            trazo={0.5}
-            dibujable
-          />
-        </div>
+      </div>
+
+      {/* El nombre a todo lo ancho sobre el páramo oscurecido. */}
+      <div className="pie-paramo relative mt-4 overflow-hidden" aria-hidden="true">
+        <Image src={paramo} alt="" sizes="100vw" quality={55} className="absolute inset-0 size-full object-cover object-[50%_40%]" />
+        <div className="absolute inset-0 bg-turba/55" />
         <p
-          aria-hidden="true"
-          className="font-display pointer-events-none mt-6 select-none text-center leading-[0.8] tracking-[-0.04em] text-niebla/90"
+          className="font-display pointer-events-none relative select-none py-[6vw] text-center leading-[0.8] tracking-[-0.04em] text-niebla"
           style={{ fontSize: "clamp(5rem, 24vw, 22rem)", fontVariationSettings: '"opsz" 144, "SOFT" 100', fontWeight: 300 }}
         >
           Páramo
         </p>
+      </div>
 
-        <div className="mt-12 flex flex-col gap-6 border-t border-niebla/15 pt-6 text-sm md:flex-row md:items-center md:justify-between">
+      <div className="contenedor pb-10">
+        <div className="mt-8 flex flex-col gap-6 text-sm md:flex-row md:items-center md:justify-between">
           <p className="text-bruma">
             © {new Date().getFullYear()} {t.footer.derechos}. {t.comun.ficticio}
           </p>

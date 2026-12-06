@@ -7,14 +7,17 @@ import { getDict, type Locale } from "@/lib/i18n";
 import { useNivel, type Nivel } from "@/lib/capacidades";
 import { getModelo, type ModeloSlug } from "@/lib/productos";
 import type { Config } from "@/lib/precio";
-import type { EstadoColchon } from "./Colchon";
-import { GROSORES, URL_MODELO, cargarModelo } from "./datos";
+import capasFoto from "@/public/img/v2/capas-foto.webp";
+import { URL_MODELO, cargarModelo } from "./datos";
 
 const VisorLienzo = dynamic(() => import("./VisorLienzo"), { ssr: false });
 
 type Props = { lang: Locale; slug: ModeloSlug; config: Config | null };
 
-/** Visor 3D orbitable con «Ver por dentro». Sin 3D muestra el render del modelo. */
+/**
+ * Visor 3D orbitable. «Ver por dentro» funde a la foto de las cuatro capas separadas (el modelo es
+ * una sola malla escaneada). Sin 3D muestra el render del modelo.
+ */
 export function VisorProducto({ lang, slug, config }: Props) {
   const t = getDict(lang).paginas.detalle;
   const modelo = getModelo(slug)!;
@@ -26,8 +29,6 @@ export function VisorProducto({ lang, slug, config }: Props) {
   const [explotado, setExplotado] = useState(false);
   const [listo, setListo] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
-  const invalidar = useRef<() => void>(() => {});
-  const objetivo = useRef<EstadoColchon>({ explosion: 0, ...GROSORES[slug], firmeza: modelo.firmezaBase });
 
   // three (~250 KB gzip) se pide cuando el visor está cerca y la persona ya interactuó con la
   // página: la carga inicial no paga ese coste y, mientras tanto, se ve el render como póster.
@@ -58,14 +59,6 @@ export function VisorProducto({ lang, slug, config }: Props) {
     return limpiar;
   }, [nivel]);
 
-  // El configurador cambia firmeza y grosores; la vista explotada separa las capas.
-  useEffect(() => {
-    const o = objetivo.current;
-    o.explosion = explotado ? 0.6 : 0;
-    if (config) o.firmeza = config.firmeza;
-    invalidar.current();
-  }, [config, explotado]);
-
   const onRotar = useCallback((g: number) => {
     if (caja.current) caja.current.dataset.rotacion = g.toFixed(1);
   }, []);
@@ -87,7 +80,7 @@ export function VisorProducto({ lang, slug, config }: Props) {
   return (
     <div
       ref={caja}
-      className="visor relative overflow-hidden rounded-[4px] bg-lana"
+      className="visor relative overflow-hidden rounded-md bg-lana"
       data-testid="visor"
       data-modo={tresD ? "3d" : "estatico"}
       data-explotado={explotado ? "true" : "false"}
@@ -104,13 +97,20 @@ export function VisorProducto({ lang, slug, config }: Props) {
               <VisorLienzo
                 nivel={nivel}
                 url={url}
-                objetivo={objetivo}
                 onRotar={onRotar}
                 onListo={() => setListo(true)}
                 onFallo={onFallo}
-                registrarInvalidar={(f) => (invalidar.current = f)}
               />
             )}
+            <Image
+              src={capasFoto}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 90vw, 100vw"
+              quality={70}
+              className={`visor-capas bg-[#d2bda4] object-contain transition-opacity duration-700 ease-[var(--ease-calma)] ${explotado ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              data-testid="visor-capas"
+            />
           </div>
         ) : (
           <Image

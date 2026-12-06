@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-niebla: #f2efe7;
-  --color-lana: #e5dfd0;
-  --color-turba: #1b211d;
-  --color-musgo: #3d4d3a;
-  --color-piedra: #565c52;
-  --color-bruma: #c8c5b6;
+  /* v2 «lujo cálido»: los nombres se conservan, los valores salen del sujeto (arena, lino, nogal, oliva). */
+  --color-niebla: #ece5d8;
+  --color-lana: #e0d5c2;
+  --color-turba: #2b2119;
+  --color-musgo: #55552f;
+  --color-piedra: #5f5145;
+  --color-bruma: #cbbda6;
   --color-ocre: #8a5a12;
   --color-frailejon: #d9a93a;
   --color-ruana: #8f4426;
@@ -106,11 +107,10 @@ body {
   }
   .t-etiqueta {
     font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    line-height: 1.3;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
   }
   .t-lead {
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
@@ -190,15 +190,15 @@ body {
   }
 
   .enlace {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    transition: background-size 0.6s var(--ease-hover);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.5s var(--ease-hover);
   }
   .enlace:hover,
   .enlace:focus-visible {
-    background-size: 100% 1px;
+    text-decoration-color: currentColor;
   }
 
   .regla {
@@ -460,7 +460,7 @@ html.mov:not(.con-telon) [data-hero-in] {
 /* Telón en CSS puro (≤ 1.2 s): no espera al chunk de movimiento, así el LCP no depende de JS.
    El script de cabecera escucha su animationend para retirar html.telon y avisar a la portada. */
 html.telon #telon {
-  animation: telon-sube 0.75s var(--ease-telon) 0.45s forwards;
+  animation: telon-sube 0.75s var(--ease-telon) 0.35s forwards;
 }
 html.telon #telon :is(path, circle) {
   animation: telon-trazo 0.7s var(--ease-calma) both;
@@ -499,134 +499,6 @@ html:not(.js) .coleccion-panel + .coleccion-panel {
   margin-top: 4rem;
 }
 
-/* ---------- Oficio: flujo (sin JS / reduced-motion) ---------- */
-.oficio-etapas {
-  display: grid;
-  gap: 4rem;
-  padding: 0 var(--pad) 6rem;
-  max-width: 96rem;
-  margin-inline: auto;
-}
-.oficio-fondo {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.oficio-velo {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(27 33 29 / 0.82), rgb(27 33 29 / 0.15) 55%, transparent);
-}
-.oficio-texto {
-  margin-top: 1.5rem;
-}
-.oficio-marcadores {
-  display: none;
-}
-
-/* ---------- Oficio: tramo anclado (lo activa JS con movimiento) ---------- */
-[data-modo="anclado"] .oficio-recorrido {
-  height: 400svh;
-}
-[data-modo="anclado"] .oficio-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-[data-modo="anclado"] .oficio-etapas {
-  display: block;
-  padding: 0;
-  max-width: none;
-  position: absolute;
-  inset: 0;
-}
-[data-modo="anclado"] .oficio-etapa {
-  position: absolute;
-  inset: 0;
-}
-[data-modo="anclado"] .oficio-fondo {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-/* Cada fondo siguiente se revela de abajo arriba con un borde degradado (--b de 0 a 1). */
-[data-modo="anclado"] .oficio-etapa + .oficio-etapa .oficio-fondo {
-  --b: 0;
-  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--b) * 130% - 30%), transparent calc(var(--b) * 130%));
-  mask-image: linear-gradient(to top, #000 calc(var(--b) * 130% - 30%), transparent calc(var(--b) * 130%));
-}
-[data-modo="anclado"] .oficio-texto {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: clamp(6rem, 14svh, 9rem);
-  margin: 0;
-  z-index: 10;
-}
-[data-modo="anclado"] .oficio-marcadores {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: 2rem;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  color: var(--color-bruma);
-}
-.oficio-marcador {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  transition: color 0.6s var(--ease-hover);
-}
-.oficio-marcador[data-activo="true"] {
-  color: var(--color-frailejon);
-}
-@media (max-width: 767px) {
-  .oficio-marcador .t-etiqueta {
-    display: none;
-  }
-  .oficio-marcador svg {
-    width: 3.75rem;
-  }
-  [data-modo="anclado"] .oficio-marcadores {
-    gap: 0.5rem;
-  }
-}
-
-/* ---------- Máscara de frailejón ---------- */
-.mascara-capa,
-.mascara-solido {
-  display: none;
-}
-[data-mascara-tramo][data-modo="anclado"] {
-  height: 100svh;
-  display: flex;
-  align-items: center;
-}
-[data-modo="anclado"] .mascara-capa {
-  --m: 22vmin;
-  display: block;
-  position: absolute;
-  inset: -50%;
-  background: var(--color-turba);
-  -webkit-mask: url("/img/roseta.svg") center / var(--m) var(--m) no-repeat;
-  mask: url("/img/roseta.svg") center / var(--m) var(--m) no-repeat;
-  will-change: transform;
-}
-[data-modo="anclado"] .mascara-solido {
-  display: block;
-  position: absolute;
-  inset: 0;
-  background: var(--color-turba);
-  opacity: 0;
-  visibility: hidden;
-}
-
 /* Los hijos de grid no se ensanchan por su contenido mínimo (evita desbordes en móvil). */
 @layer base {
   .grid > * {
@@ -634,82 +506,232 @@ html:not(.js) .coleccion-panel + .coleccion-panel {
   }
 }
 
-/* ---------- Anatomía 3D ---------- */
-[data-modo="3d"] [data-anatomia-estatica] {
-  display: none;
+
+/* ================================================================== */
+/* v2 · portada                                                        */
+/* ================================================================== */
+
+/* Hero: velo cálido solo donde va el texto; el resto de la foto queda limpia. */
+.hero-velo {
+  background: linear-gradient(to bottom, rgb(43 33 25 / 0.78) 0%, rgb(43 33 25 / 0.5) 42%, rgb(43 33 25 / 0) 68%);
 }
-.anatomia-recorrido {
+@media (min-width: 768px) {
+  .hero-velo {
+    background:
+      linear-gradient(to top, rgb(43 33 25 / 0.82) 0%, rgb(43 33 25 / 0.45) 34%, rgb(43 33 25 / 0) 62%),
+      linear-gradient(to right, rgb(43 33 25 / 0.35) 0%, rgb(43 33 25 / 0) 55%);
+  }
+}
+.hero-titulo {
+  max-width: 13ch;
+}
+
+/* Capas: sin JS o con reduced-motion, flujo normal con las capas separadas. */
+.capas-escenario {
+  display: grid;
+  gap: 3rem;
+  padding-block: 6rem;
+}
+.capas-objeto {
   position: relative;
-  height: 500svh;
+  aspect-ratio: 2000 / 1131;
+  width: 100%;
 }
-.anatomia-sticky {
+.capas-capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.capas-capa:nth-child(1) {
+  z-index: 4;
+}
+.capas-capa:nth-child(2) {
+  z-index: 3;
+}
+.capas-capa:nth-child(3) {
+  z-index: 2;
+}
+.capas-lista {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+.capas-item {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.25rem 0.75rem;
+  transition: opacity 0.5s var(--ease-hover);
+}
+.capas-num {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--color-ocre);
+}
+.capas-nombre {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.6vw, 1.75rem);
+  line-height: 1.2;
+  font-variation-settings: "opsz" 48, "SOFT" 100;
+}
+.capas-frase {
+  margin-top: 0.25rem;
+  max-width: 40ch;
+}
+@media (min-width: 1024px) {
+  .capas-escenario {
+    grid-template-columns: minmax(20rem, 5fr) 7fr;
+    align-items: center;
+    gap: 4rem;
+    padding-block: 8rem;
+  }
+}
+
+/* Con movimiento (JS pone data-modo): escenario fijado, recorrido corto. */
+[data-modo="anclado"] .capas-recorrido {
+  height: 190svh;
+}
+[data-modo="anclado"] .capas-escenario {
   position: sticky;
   top: 0;
   height: 100svh;
+  padding-block: calc(var(--nav-h) + 1rem) 2rem;
+  align-content: center;
+}
+[data-modo="anclado"] .capas-objeto {
+  will-change: transform;
+}
+[data-modo="anclado"] .capas-capa {
+  will-change: transform, opacity;
+}
+/* La capa activa se nombra en tinta y abre su frase; las demás quedan en el color secundario. */
+[data-modo="anclado"] .capas-item {
+  color: var(--color-piedra);
+  transition: color 0.5s var(--ease-hover);
+}
+[data-modo="anclado"] .capas-item[data-activa="true"] {
+  color: var(--color-turba);
+}
+[data-modo="anclado"] .capas-frase {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 0.6s var(--ease-calma),
+    opacity 0.5s var(--ease-hover),
+    margin-top 0.6s var(--ease-calma);
+}
+[data-modo="anclado"] .capas-item[data-activa="true"] .capas-frase {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.25rem;
+}
+[data-modo="anclado"] .capas-frase > span {
   overflow: hidden;
 }
-.anatomia-lienzo {
-  position: absolute;
-  inset: 0;
-}
-.anatomia-tarjetas {
-  position: absolute;
-  inset: auto var(--pad) 2rem var(--pad);
-  pointer-events: none;
-}
-@media (min-width: 1024px) {
-  .anatomia-tarjetas {
-    inset: auto auto 18svh var(--pad);
-    width: min(26rem, 32vw);
+@media (max-width: 1023px) {
+  [data-modo="anclado"] .capas-recorrido {
+    height: 160svh;
+  }
+  [data-modo="anclado"] .capas-escenario {
+    gap: 1.5rem;
+    align-content: start;
+  }
+  [data-modo="anclado"] .capas-escenario .t-lead {
+    display: none;
+  }
+  [data-modo="anclado"] .capas-lista {
+    margin-top: 1.25rem;
+    gap: 0.75rem;
+  }
+  .capas-texto {
+    order: 2;
   }
 }
-.anatomia-flotante {
+
+/* Oficio: cuatro paneles a pantalla completa, uno tras otro. */
+.oficio-panel {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.oficio-foto {
   position: absolute;
-  inset: auto 0 0 0;
-  padding: 1.5rem;
-  border-radius: 4px;
-  border: 1px solid color-mix(in oklab, var(--color-niebla) 16%, transparent);
-  background: color-mix(in oklab, var(--color-turba) 55%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.oficio-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(43 33 25 / 0.8) 0%, rgb(43 33 25 / 0.35) 40%, rgb(43 33 25 / 0) 65%);
+}
+.oficio-texto {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(3rem, 8svh, 6rem);
+}
+.oficio-verbo {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(3.5rem, 11vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  margin-bottom: 1.5rem;
+}
+
+/* Colección: el colchón sobre un disco de su color. */
+.coleccion-punto {
+  display: block;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
   opacity: 0;
-  visibility: hidden;
-  transform: translateY(8%);
-  /* Sale rápido y entra después: nunca hay dos a la vista. */
+  transform: scale(0.4);
   transition:
-    opacity 0.35s var(--ease-calma),
-    transform 0.35s var(--ease-calma),
-    visibility 0s linear 0.35s;
+    opacity 0.5s var(--ease-hover),
+    transform 0.5s var(--ease-hover);
 }
-.anatomia-flotante[data-activa="true"] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.8s var(--ease-calma) 0.35s,
-    transform 1s var(--ease-calma) 0.35s,
-    visibility 0s linear 0.35s;
-}
-.anatomia-versos {
-  position: absolute;
-  inset: calc(var(--nav-h) + 3svh) var(--pad) auto var(--pad);
-  text-align: center;
-  pointer-events: none;
-}
-.anatomia-versos p {
-  text-shadow: 0 2px 24px rgb(27 33 29 / 0.55);
-  position: absolute;
-  inset: 0 0 auto 0;
-  opacity: 0;
-  transform: scale(0.98);
-  transition:
-    opacity 0.4s var(--ease-calma),
-    transform 0.6s var(--ease-calma);
-}
-.anatomia-versos p[data-activa="true"] {
+.coleccion-tab[aria-selected="true"] .coleccion-punto,
+html:not(.js) .coleccion-punto {
   opacity: 1;
   transform: none;
-  transition:
-    opacity 0.9s var(--ease-calma) 0.3s,
-    transform 1.2s var(--ease-calma) 0.3s;
+}
+.coleccion-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  max-height: 70svh;
+  width: 100%;
+}
+.coleccion-disco {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: var(--disco);
+  transition: background-color 0.8s var(--ease-calma);
+}
+.coleccion-colchon {
+  position: relative;
+  width: 94%;
+  height: auto;
+  filter: drop-shadow(0 28px 30px rgb(43 33 25 / 0.28));
+}
+
+/* Voces: citas grandes, sin tarjeta. */
+.voces-cita {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.125rem);
+  line-height: 1.25;
+  font-variation-settings: "opsz" 48, "SOFT" 100;
+  text-wrap: pretty;
 }

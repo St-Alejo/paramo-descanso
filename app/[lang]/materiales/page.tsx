@@ -4,7 +4,8 @@ import { metaPagina } from "@/lib/meta";
 import { leerLang } from "@/lib/pagina";
 import { Acento, plano } from "@/components/ui/Acento";
 import { CabeceraPagina } from "@/components/ui/CabeceraPagina";
-import { CorteColchon } from "@/components/ui/CorteColchon";
+import Image from "next/image";
+import capasFoto from "@/public/img/v2/capas-foto.webp";
 import { MapaOrigen } from "@/components/ui/MapaOrigen";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/materiales">): Promise<Metadata> {
@@ -17,22 +18,18 @@ export default async function Materiales({ params }: PageProps<"/[lang]/material
   const lang = await leerLang(params);
   const t = getDict(lang);
   const p = t.paginas.materiales;
-  const [funda, lana, latex, base] = t.anatomia.capas;
-  const capas = [funda, p.capasExtra[0], lana, latex, p.capasExtra[1], base];
   return (
     <>
       <CabeceraPagina etiqueta={p.etiqueta} titulo={p.titulo} texto={p.texto} />
       <section data-tema-seccion="oscuro" className="materiales-anatomia oscuro grano py-20 md:py-28" data-testid="materiales-capas">
         <div className="contenedor grid gap-12 md:grid-cols-2 md:items-start">
           <div className="md:sticky md:top-[calc(var(--nav-h)+2rem)]">
-            <div className="rounded-[4px] bg-lana p-6 md:p-10">
-              <CorteColchon firmeza="media" lana={0.45} className="w-full" titulo={t.anatomia.altEstatico} />
-            </div>
+            <Image src={capasFoto} alt={t.capas.alt} sizes="(min-width: 768px) 48vw, 100vw" quality={70} placeholder="blur" className="w-full rounded-md" />
           </div>
           <ol className="flex flex-col gap-4">
-            {capas.map((c, i) => (
-              <li key={c.nombre} className="rounded-[4px] border border-niebla/15 bg-niebla/5 p-6" data-reveal="">
-                <span className="t-etiqueta text-frailejon">{String(i + 1).padStart(2, "0")} / 06</span>
+            {t.capas.items.map((c, i) => (
+              <li key={c.nombre} className="rounded-md bg-niebla/[0.06] p-6" data-reveal="">
+                <span className="t-cifra text-2xl text-frailejon">{i + 1}</span>
                 <h2 className="t-h3 mt-2">{c.nombre}</h2>
                 <p className="mt-2 text-niebla/80">{c.texto}</p>
               </li>

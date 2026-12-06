@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { metaPagina } from "@/lib/meta";
 import { Hero } from "@/components/sections/Hero";
-import { Manifiesto } from "@/components/sections/Manifiesto";
+import { Origen } from "@/components/sections/Origen";
+import { Capas } from "@/components/sections/Capas";
 import { Oficio } from "@/components/sections/Oficio";
-import { Voces } from "@/components/sections/Voces";
-import { Editorial } from "@/components/sections/Editorial";
-import { Anatomia } from "@/components/sections/Anatomia";
 import { Coleccion } from "@/components/sections/Coleccion";
 import { ConfiguradorBreve } from "@/components/sections/ConfiguradorBreve";
+import { Voces } from "@/components/sections/Voces";
 import { Showroom } from "@/components/sections/Showroom";
 import { Faq } from "@/components/sections/Faq";
 
@@ -22,13 +21,12 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
   return (
     <>
       <Hero lang={lang} />
-      <Manifiesto lang={lang} />
+      <Origen lang={lang} />
+      <Capas lang={lang} />
       <Oficio lang={lang} />
-      <Voces lang={lang} />
-      <Editorial lang={lang} />
-      <Anatomia lang={lang} />
       <Coleccion lang={lang} />
       <ConfiguradorBreve lang={lang} />
+      <Voces lang={lang} />
       <Showroom lang={lang} />
       <Faq lang={lang} />
     </>

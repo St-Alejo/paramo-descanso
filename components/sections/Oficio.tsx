@@ -1,69 +1,45 @@
 import Image, { type StaticImageData } from "next/image";
-import esquila from "@/public/img/oficio-esquila.jpg";
-import cardado from "@/public/img/oficio-cardado.jpg";
-import capitone from "@/public/img/oficio-capitone.jpg";
-import reposo from "@/public/img/oficio-reposo.jpg";
+import esquila from "@/public/img/v2/oficio-esquila.webp";
+import cardado from "@/public/img/v2/lana.webp";
+import capitone from "@/public/img/v2/taller-manos.webp";
+import reposo from "@/public/img/v2/oficio-reposo.webp";
 import { getDict, type Locale } from "@/lib/i18n";
 import { Acento, plano } from "@/components/ui/Acento";
-import { Etiqueta } from "@/components/ui/Etiqueta";
-
-import { MARCADOR_CURVA, MARCADOR_RECTO } from "./oficio-marcadores";
 
 const fotos: StaticImageData[] = [esquila, cardado, capitone, reposo];
 
 /**
- * El oficio en cuatro tiempos. Sin JS o con reduced-motion: cuatro bloques en flujo.
- * Con movimiento (F3): tramo anclado de 400vh con barridos de máscara.
+ * El oficio en cuatro paneles a pantalla completa, uno tras otro y sin pin: igual sin JS y con
+ * reduced-motion. El verbo grande es lo que se lee al pasar.
  */
 export function Oficio({ lang }: { lang: Locale }) {
   const t = getDict(lang);
   return (
     <section id="oficio" data-tema-seccion="oscuro" data-testid="oficio" className="oficio oscuro relative">
-      <div className="contenedor pb-12 pt-24 md:pt-32">
-        <Etiqueta className="mb-6 text-bruma">{t.oficio.etiqueta}</Etiqueta>
+      <div className="contenedor pb-16 pt-24 md:pb-20 md:pt-32">
         <h2 className="t-h2 max-w-[16ch]" data-split="" aria-label={plano(t.oficio.titulo)}>
           <Acento texto={t.oficio.titulo} />
         </h2>
       </div>
-
-      <div className="oficio-recorrido" data-oficio-recorrido="">
-        <div className="oficio-sticky" data-oficio-sticky="" data-etapa="1" data-testid="oficio-sticky">
-          <ol className="oficio-etapas">
-            {t.oficio.etapas.map((e, i) => (
-              <li key={e.nombre} className="oficio-etapa" data-etapa-i={i + 1}>
-                <div className="oficio-fondo" data-oficio-fondo="">
-                  <Image
-                    src={fotos[i]}
-                    alt={e.alt}
-                    sizes="100vw"
-                    quality={65}
-                    placeholder="blur"
-                    className="size-full object-cover"
-                  />
-                  <div aria-hidden="true" className="oficio-velo" />
-                </div>
-                <div className="oficio-texto" data-oficio-texto="">
-                  <span className="t-etiqueta text-frailejon">
-                    {String(i + 1).padStart(2, "0")} / 04
-                  </span>
-                  <h3 className="t-h2 mt-4">{e.nombre}</h3>
-                  <p className="t-lead mt-5 max-w-[34ch] text-niebla/85">{e.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <ol className="oficio-marcadores" aria-hidden="true">
-            {t.oficio.etapas.map((e, i) => (
-              <li key={e.nombre} className="oficio-marcador" data-marcador-i={i + 1}>
-                <span className="t-etiqueta">{e.nombre}</span>
-                <svg viewBox="0 0 90 16" className="h-4 w-[5.5rem]" fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <path d={i === 0 ? MARCADOR_CURVA : MARCADOR_RECTO} data-marcador-path="" />
-                </svg>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      <ol className="oficio-paneles">
+        {t.oficio.etapas.map((e, i) => (
+          <li key={e.nombre} className="oficio-panel" data-etapa-i={i + 1}>
+            <Image
+              src={fotos[i]}
+              alt={e.alt}
+              sizes="(max-aspect-ratio: 4/5) 80vh, 100vw"
+              quality={66}
+              placeholder="blur"
+              className="oficio-foto"
+            />
+            <div aria-hidden="true" className="oficio-velo" />
+            <div className="oficio-texto contenedor">
+              <h3 className="oficio-verbo">{e.nombre}</h3>
+              <p className="t-lead max-w-[34ch] text-niebla">{e.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

@@ -53,7 +53,7 @@ export const modelos: Modelo[] = [
       es: ["Funda de algodón orgánico", "Lana de páramo 3 cm", "Látex natural firme 14 cm", "Base de pino pátula"],
       en: ["Organic cotton cover", "Páramo wool 3 cm", "Firm natural latex 14 cm", "Pátula pine base"],
     },
-    imagen: "/img/render-oceta.jpg",
+    imagen: "/img/render-colchon.jpg",
     lana: 0.3,
   },
   {
@@ -73,7 +73,7 @@ export const modelos: Modelo[] = [
       es: ["Funda de algodón orgánico", "Lana de páramo 4 cm", "Látex natural medio 16 cm", "Base de pino pátula"],
       en: ["Organic cotton cover", "Páramo wool 4 cm", "Medium natural latex 16 cm", "Pátula pine base"],
     },
-    imagen: "/img/render-chingaza.jpg",
+    imagen: "/img/render-colchon.jpg",
     lana: 0.45,
   },
   {
@@ -93,7 +93,7 @@ export const modelos: Modelo[] = [
       es: ["Funda de algodón orgánico", "Lana de páramo 4 + 3 cm", "Látex natural zonificado 18 cm", "Base de pino pátula"],
       en: ["Organic cotton cover", "Páramo wool 4 + 3 cm", "Zoned natural latex 18 cm", "Pátula pine base"],
     },
-    imagen: "/img/render-sumapaz.jpg",
+    imagen: "/img/render-colchon.jpg",
     lana: 0.7,
   },
 ];
