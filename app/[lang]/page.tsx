@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
-import { getDict, isLocale, type Locale } from "@/lib/i18n";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { metaPagina } from "@/lib/meta";
-import { Acento } from "@/components/ui/Acento";
+import { Hero } from "@/components/sections/Hero";
+import { Manifiesto } from "@/components/sections/Manifiesto";
+import { Oficio } from "@/components/sections/Oficio";
+import { Voces } from "@/components/sections/Voces";
+import { Editorial } from "@/components/sections/Editorial";
+import { Anatomia } from "@/components/sections/Anatomia";
+import { Coleccion } from "@/components/sections/Coleccion";
+import { ConfiguradorBreve } from "@/components/sections/ConfiguradorBreve";
+import { Showroom } from "@/components/sections/Showroom";
+import { Faq } from "@/components/sections/Faq";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -10,14 +19,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 
 export default async function Inicio({ params }: PageProps<"/[lang]">) {
   const lang = (await params).lang as Locale;
-  const t = getDict(lang);
   return (
-    <section className="contenedor flex min-h-svh flex-col justify-end pb-16 pt-32">
-      <p className="t-etiqueta secundario mb-6">{t.hero.etiqueta}</p>
-      <h1 className="t-display max-w-[12ch]">
-        <Acento texto={t.hero.titulo} />
-      </h1>
-      <p className="t-lead secundario mt-8 max-w-[44ch]">{t.hero.texto}</p>
-    </section>
+    <>
+      <Hero lang={lang} />
+      <Manifiesto lang={lang} />
+      <Oficio lang={lang} />
+      <Voces lang={lang} />
+      <Editorial lang={lang} />
+      <Anatomia lang={lang} />
+      <Coleccion lang={lang} />
+      <ConfiguradorBreve lang={lang} />
+      <Showroom lang={lang} />
+      <Faq lang={lang} />
+    </>
   );
 }

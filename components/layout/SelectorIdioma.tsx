@@ -31,7 +31,7 @@ export function SelectorIdioma({
                 data-idioma={l}
                 data-sin-cortina=""
                 className={`inline-flex min-h-11 min-w-9 items-center justify-center px-1 transition-opacity duration-500 ${
-                  actual ? "opacity-100" : "opacity-55 hover:opacity-100"
+                  actual ? "opacity-100" : "opacity-75 hover:opacity-100"
                 }`}
                 onClick={(e) => {
                   if (actual) {

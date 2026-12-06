@@ -28,6 +28,7 @@
 }
 
 html {
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
   background: var(--color-niebla);
   color: var(--color-turba);
   -webkit-text-size-adjust: 100%;
@@ -372,4 +373,134 @@ html:not(.telon) #telon {
     opacity: 1;
     transition: opacity 0.18s linear;
   }
+}
+
+/* ---------- Oficio: modo en flujo (sin JS / reduced-motion) ---------- */
+.oficio-etapas {
+  display: grid;
+  gap: clamp(3rem, 8vw, 7rem);
+  padding-inline: var(--pad);
+  padding-bottom: clamp(4rem, 10vw, 8rem);
+  max-width: 96rem;
+  margin-inline: auto;
+}
+.oficio-etapa {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+.oficio-fondo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.oficio-velo {
+  display: none;
+}
+.oficio-marcadores {
+  display: none;
+}
+@media (min-width: 768px) {
+  .oficio-etapa {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+  }
+  .oficio-etapa:nth-child(even) .oficio-fondo {
+    order: 2;
+  }
+}
+
+/* ---------- Oficio: modo anclado (lo activa JS con data-modo) ---------- */
+.oficio[data-modo="anclado"] .oficio-recorrido {
+  height: 400svh;
+  position: relative;
+}
+.oficio[data-modo="anclado"] .oficio-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.oficio[data-modo="anclado"] .oficio-etapas {
+  display: block;
+  padding: 0;
+  max-width: none;
+  height: 100%;
+}
+.oficio[data-modo="anclado"] .oficio-etapa {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.oficio[data-modo="anclado"] .oficio-fondo {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.oficio[data-modo="anclado"] .oficio-velo {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(27, 33, 29, 0.78) 0%, rgba(27, 33, 29, 0.35) 60%, rgba(27, 33, 29, 0.2) 100%);
+}
+.oficio[data-modo="anclado"] .oficio-texto {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(5.5rem, 14vh, 9rem);
+  max-width: min(36rem, calc(100% - 2 * var(--pad)));
+}
+.oficio[data-modo="anclado"] .oficio-marcadores {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  position: absolute;
+  right: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.oficio-marcador {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.9rem;
+  color: var(--color-bruma);
+  opacity: 0.6;
+  transition: opacity 0.6s var(--ease-hover), color 0.6s var(--ease-hover);
+}
+.oficio-marcador[data-activo="true"] {
+  opacity: 1;
+  color: var(--color-niebla);
+}
+@media (max-width: 767px) {
+  .oficio[data-modo="anclado"] .oficio-velo {
+    background: linear-gradient(180deg, rgba(27, 33, 29, 0.25) 0%, rgba(27, 33, 29, 0.85) 75%);
+  }
+  .oficio[data-modo="anclado"] .oficio-texto {
+    bottom: 4.5rem;
+  }
+  .oficio[data-modo="anclado"] .oficio-marcadores {
+    top: auto;
+    bottom: 1.75rem;
+    left: var(--pad);
+    right: auto;
+    transform: none;
+    flex-direction: row;
+    gap: 0.6rem;
+  }
+  .oficio-marcador .t-etiqueta {
+    display: none;
+  }
+  .oficio-marcador svg {
+    width: 2.25rem;
+  }
+}
+
+/* Pestañas: sin JS se ven todos los paneles; con JS solo el activo */
+html.js .coleccion-panel[data-activo="false"] {
+  display: none;
+}
+html:not(.js) .coleccion-panel + .coleccion-panel {
+  margin-top: 4rem;
 }
