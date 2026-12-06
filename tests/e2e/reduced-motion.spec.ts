@@ -16,10 +16,12 @@ test("reduced-motion: sin telón ni Lenis, sin pins y todo visible", async ({ pa
     }).length,
   );
   expect(ocultos).toBe(0);
-  // Las capas quedan separadas, con sus cuatro nombres y frases a la vista.
-  await expect(page.getByTestId("capas")).not.toHaveAttribute("data-modo", "anclado");
-  await expect(page.locator(".capas-frase")).toHaveCount(4);
-  for (const f of await page.locator(".capas-frase").all()) await expect(f).toBeVisible();
+  // La película queda en su póster, con las tres tarjetas y los tres versos en flujo normal.
+  for (const id of ["pelicula", "origen", "oficio", "showroom"]) await expect(page.getByTestId(id)).not.toHaveAttribute("data-modo", /.+/);
+  await page.getByTestId("pelicula-poster").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.getByTestId("pelicula-poster").evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator("[data-pelicula-lienzo]")).toBeHidden();
+  for (const el of await page.locator("[data-tarjeta], [data-verso]").all()) await expect(el).toBeVisible();
 });
 
 test("reduced-motion: el menú abre y cierra al instante", async ({ page }) => {

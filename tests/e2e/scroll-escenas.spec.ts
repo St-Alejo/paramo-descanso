@@ -11,12 +11,11 @@ async function irA(page: Page, y: number, espera = 1400) {
   await page.waitForTimeout(espera);
 }
 
-const arriba = (page: Page, sel: string) =>
-  page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
-
-/** Desplazamiento vertical actual de una capa (px) respecto a su sitio en la imagen separada. */
-const desplazamiento = (page: Page, i: number) =>
-  page.locator(`[data-capa='${i}']`).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+/** Lleva el scroll a una fracción del recorrido fijado de una sección. */
+async function irAFraccion(page: Page, sel: string, f: number, espera = 1400) {
+  const y = await page.locator(sel).evaluate((el, f) => el.getBoundingClientRect().top + scrollY + ((el as HTMLElement).offsetHeight - innerHeight) * f, f);
+  await irA(page, y, espera);
+}
 
 test.beforeEach(async ({ page }) => {
   await sinTelon(page);
@@ -24,63 +23,75 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
 });
 
-test("capas: el colchón armado se desarma, nombra las cuatro capas en orden y se vuelve a armar", async ({ page }) => {
-  const seccion = page.getByTestId("capas");
-  await expect(seccion).toHaveAttribute("data-modo", "anclado");
-  const inicio = await arriba(page, "[data-capas-recorrido]");
-  const alto = await page.locator("[data-capas-recorrido]").evaluate((el) => (el as HTMLElement).offsetHeight);
-  const vh = page.viewportSize()!.height;
-  const rango = alto - vh;
-  // Tramo corto: menos de una pantalla extra en escritorio y aún menos en el teléfono.
-  expect(rango).toBeLessThan(vh * (page.viewportSize()!.width >= 1024 ? 1 : 0.7));
-
-  await irA(page, inicio);
-  const armadaFunda = await desplazamiento(page, 0);
-  expect(armadaFunda).toBeGreaterThan(20);
-
-  const vistas: string[] = [];
+test("película: la toma avanza con el scroll, fijada, con tarjetas y versos sincronizados", async ({ page }) => {
+  const seccion = page.getByTestId("pelicula");
+  await expect(seccion).toHaveAttribute("data-modo", "pelicula");
+  const sel = "[data-pelicula-recorrido]";
+  await irAFraccion(page, sel, 0.01);
+  // Los fotogramas cargan al acercarse; el primero sustituye al póster.
+  await expect.poll(() => seccion.getAttribute("data-fotograma"), { timeout: 15000 }).not.toBeNull();
+  await expect(page.getByTestId("pelicula-poster")).toBeHidden();
   let previo = -1;
-  for (let k = 0; k <= 20; k++) {
-    await irA(page, inicio + rango * (k / 20), 260);
-    // Fijado: el escenario sigue arriba mientras dura el tramo.
-    if (k > 0 && k < 20) {
-      const top = await page.locator("[data-capas-escenario]").evaluate((el) => el.getBoundingClientRect().top);
-      expect(Math.abs(top)).toBeLessThan(2);
-    }
-    const p = Number(await seccion.getAttribute("data-progreso"));
-    expect(p).toBeGreaterThanOrEqual(previo);
-    previo = p;
-    const activas = await page.locator("[data-capa-item][data-activa='true']").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.capaItem!));
-    expect(activas.length).toBeLessThanOrEqual(1);
-    if (activas[0] && vistas.at(-1) !== activas[0]) vistas.push(activas[0]);
+  const tarjetasVistas = new Set<string>();
+  for (let k = 1; k <= 12; k++) {
+    await irAFraccion(page, sel, k / 12 - 0.01, 700);
+    const top = await page.locator("[data-pelicula-escena]").evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThan(2);
+    const f = Number(await seccion.getAttribute("data-fotograma"));
+    expect(f).toBeGreaterThanOrEqual(previo);
+    previo = f;
+    for (const t of await page.locator("[data-tarjeta]").all())
+      if (Number(await t.evaluate((el) => getComputedStyle(el).opacity)) > 0.9) tarjetasVistas.add((await t.getAttribute("data-tarjeta"))!);
   }
-  expect(vistas).toEqual(["0", "1", "2", "3"]);
-
-  // A mitad del tramo las capas están separadas (en su sitio de la imagen).
-  await irA(page, inicio + rango * 0.5);
-  expect(Math.abs(await desplazamiento(page, 0))).toBeLessThan(2);
-  // Al final vuelven a estar armadas.
-  await irA(page, inicio + rango);
-  expect(Math.abs((await desplazamiento(page, 0)) - armadaFunda)).toBeLessThan(3);
+  expect(previo).toBeGreaterThan(0);
+  expect([...tarjetasVistas].sort()).toEqual(["0", "1", "2"]);
+  // Al final, el último verso está entero sobre la toma.
+  const ultimo = page.locator("[data-verso='2']");
+  await expect.poll(() => ultimo.locator(".palabra").evaluateAll((ps) => ps.every((p) => Number(getComputedStyle(p).opacity) > 0.9))).toBe(true);
 });
 
-test("oficio: cuatro paneles a pantalla completa en flujo, sin pin, con su foto cargada", async ({ page }) => {
-  const paneles = page.locator(".oficio-panel");
-  await expect(paneles).toHaveCount(4);
-  const vh = page.viewportSize()!.height;
-  const inicio = await arriba(page, ".oficio-panel");
-  await irA(page, inicio);
-  const a = await paneles.first().evaluate((el) => el.getBoundingClientRect().top);
-  await irA(page, inicio + 300);
-  const b = await paneles.first().evaluate((el) => el.getBoundingClientRect().top);
-  expect(Math.abs(a - b - 300)).toBeLessThan(3);
-  for (let i = 0; i < 4; i++) {
-    const panel = paneles.nth(i);
-    await panel.scrollIntoViewIfNeeded();
-    const h = await panel.evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBeGreaterThanOrEqual(Math.min(vh, 576) - 2);
-    await expect.poll(() => panel.locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+test("origen: en pantallas anchas la foto crece hasta ocupar la pantalla", async ({ page }) => {
+  const vp = page.viewportSize()!;
+  test.skip(vp.width < 1024, "en vertical la foto ya va a todo lo ancho");
+  await expect(page.getByTestId("origen")).toHaveAttribute("data-modo", "crece");
+  const foto = page.locator("[data-origen-foto]");
+  await irAFraccion(page, "[data-origen-recorrido]", 0);
+  const antes = await foto.boundingBox();
+  expect(antes!.width).toBeLessThan(vp.width * 0.5);
+  await irAFraccion(page, "[data-origen-recorrido]", 0.98, 1800);
+  const despues = await foto.boundingBox();
+  expect(despues!.width).toBeGreaterThan(vp.width - 4);
+  expect(despues!.height).toBeGreaterThan(vp.height - 4);
+});
+
+test("oficio: etapas fijadas, el fondo se revela de abajo arriba y la marca activa se vuelve onda", async ({ page }) => {
+  const seccion = page.getByTestId("oficio");
+  await expect(seccion).toHaveAttribute("data-modo", "etapas");
+  const vistas: string[] = [];
+  for (let k = 0; k <= 10; k++) {
+    await irAFraccion(page, "[data-oficio-recorrido]", k / 10, 500);
+    const e = (await seccion.getAttribute("data-etapa"))!;
+    if (vistas.at(-1) !== e) vistas.push(e);
   }
+  expect(vistas).toEqual(["0", "1", "2", "3"]);
+  await page.waitForTimeout(900);
+  const ds = await page.locator("[data-onda]").evaluateAll((ps) => ps.map((p) => p.getAttribute("d")));
+  expect(ds[3]).not.toEqual(ds[0]);
+  // Texto de la etapa activa a la vista; el de las demás, no.
+  await expect(page.locator(".oficio-panel[data-activa='true'] .oficio-verbo")).toHaveText("Reposo");
+  const m = await page.locator(".oficio-panel").nth(3).evaluate((el) => getComputedStyle(el).getPropertyValue("--m").trim());
+  expect(parseFloat(m)).toBeGreaterThan(90);
+});
+
+test("cierre: el frailejón crece ×15 y deja ver el showroom con su tarjeta", async ({ page }) => {
+  const seccion = page.getByTestId("showroom");
+  await expect(seccion).toHaveAttribute("data-modo", "cierre");
+  await irAFraccion(page, "[data-showroom-recorrido]", 0.1);
+  expect(Number(await seccion.getAttribute("data-escala"))).toBeLessThan(2);
+  await expect(page.locator("[data-showroom-contenido]")).toBeHidden();
+  await irAFraccion(page, "[data-showroom-recorrido]", 1, 2000);
+  expect(Number(await seccion.getAttribute("data-escala"))).toBeGreaterThanOrEqual(14.9);
+  await expect(page.getByRole("link", { name: "Cómo llegar" }).last()).toBeVisible();
 });
 
 test("sin huecos: ningún tramo de la portada pasa de una pantalla sin contenido visible", async ({ page }) => {

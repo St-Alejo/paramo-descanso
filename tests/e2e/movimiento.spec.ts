@@ -45,6 +45,8 @@ test.describe("con la sesión ya iniciada", () => {
     await page.goto("/es");
     const nav = page.locator("#navbar");
     await expect(nav).toHaveAttribute("data-tema", "oscuro"); // sobre la portada
+    // Los tramos fijados alargan la página al montarse: se mide después.
+    await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
     const yVoces = await page.getByTestId("voces").evaluate((el) => el.getBoundingClientRect().top + scrollY + 200);
     await scrollSuave(page, yVoces, 900);
     await expect(nav).toHaveAttribute("data-tema", "claro");

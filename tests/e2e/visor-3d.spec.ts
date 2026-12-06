@@ -18,7 +18,8 @@ test("la portada no descarga three ni el GLB", async ({ page }) => {
   await page.mouse.wheel(0, 2000);
   await page.waitForTimeout(1500);
   expect(glb).toHaveLength(0);
-  await expect(page.locator("canvas")).toHaveCount(0);
+  // El único lienzo de la portada es el de la secuencia 2D (película), no un contexto WebGL.
+  await expect(page.locator("canvas:not([data-pelicula-lienzo])")).toHaveCount(0);
 });
 
 test("visor de producto: el 3D llega tras interactuar, gira, no queda vacío y «Ver por dentro» muestra las capas", async ({ page }) => {
