@@ -3,6 +3,10 @@ import { sinTelon } from "./utils";
 
 test.beforeEach(async ({ page }) => sinTelon(page));
 
+// Antes de hidratar, React restablece los radios controlados (WebKit y la red real hidratan más tarde).
+const hidratada = (page: import("@playwright/test").Page) =>
+  page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
+
 const casos = [
   { modelo: "Ocetá", tamano: "Sencillo", dos: false, precio: "$ 3.480.000" },
   { modelo: "Chingaza", tamano: "Queen", dos: false, precio: "$ 6.400.000" },
@@ -14,8 +18,7 @@ for (const c of casos) {
   test(`precio ${c.modelo} ${c.tamano}${c.dos ? " dos lados" : ""}`, async ({ page }) => {
     await page.goto("/es/colchones");
     await page.goto("/es#configurador");
-    // Antes de hidratar, React restablece los radios controlados (WebKit hidrata más tarde).
-    await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
+    await hidratada(page);
     const cfg = page.getByTestId("seccion-configurador");
     await expect(cfg).toBeInViewport();
     // Deja terminar el revelado lateral de los grupos para no hacer clic sobre un blanco en movimiento.
@@ -29,6 +32,7 @@ for (const c of casos) {
 
 test("el enlace de WhatsApp lleva modelo, tamaño, firmeza y precio", async ({ page }) => {
   await page.goto("/es/colchones/sumapaz");
+  await hidratada(page);
   await page.getByRole("radio", { name: "Firme", exact: true }).check();
   await page.getByRole("radio", { name: /^King/ }).check();
   const href = await page.getByTestId("whatsapp-configurador").getAttribute("href");
@@ -43,6 +47,7 @@ test("el enlace de WhatsApp lleva modelo, tamaño, firmeza y precio", async ({ p
 
 test("la configuración persiste en la URL y se restaura al recargar", async ({ page }) => {
   await page.goto("/es/colchones/oceta");
+  await hidratada(page);
   await page.getByRole("radio", { name: "Suave", exact: true }).check();
   await page.getByRole("radio", { name: /^Doble/ }).check();
   await page.getByTestId("interruptor-dos-lados").check();
@@ -50,6 +55,7 @@ test("la configuración persiste en la URL y se restaura al recargar", async ({ 
   await expect(page).toHaveURL(/f=suave/);
   await expect(page).toHaveURL(/d=1/);
   await page.reload();
+  await hidratada(page);
   await expect(page.getByTestId("precio")).toHaveText("$ 4.950.000");
   await expect(page.getByTestId("interruptor-dos-lados")).toBeChecked();
 });
