@@ -169,6 +169,22 @@ function entradaHero() {
   if (capa) gsap.to(capa, { yPercent: 14, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 }
 
+let primeraCarga = true;
+
+/** Al entrar con #ancla el navegador salta antes de que los pins alarguen la página: se repite al final. */
+function irAlAncla() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const destino = id ? document.getElementById(id) : null;
+  if (!destino) return;
+  const lenis = (window as unknown as { __lenis?: { resize(): void; scrollTo(t: HTMLElement, o: object): void } }).__lenis;
+  // La anatomía 3D y los pins alargan la página después de hidratar: Lenis debe recalcular su límite.
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(destino, { immediate: true, force: true });
+  }
+  else destino.scrollIntoView();
+}
+
 /** Orquestador por ruta: crea y revierte todas las animaciones de la página activa. */
 export function Animaciones() {
   const pathname = usePathname();
@@ -186,6 +202,18 @@ export function Animaciones() {
       });
       escenas(mm);
       ScrollTrigger.refresh();
+      if (primeraCarga && location.hash) {
+        // Se repite tras cada refresh (fuentes, load) hasta que el usuario mueva la página.
+        const soltar = () => {
+          ScrollTrigger.removeEventListener("refresh", irAlAncla);
+          ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => removeEventListener(e, soltar));
+        };
+        ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => addEventListener(e, soltar, { passive: true }));
+        ScrollTrigger.addEventListener("refresh", irAlAncla);
+        setTimeout(soltar, 4000);
+        irAlAncla();
+      }
+      primeraCarga = false;
       document.documentElement.dataset.animaciones = "listas";
     });
     let vivo = true;

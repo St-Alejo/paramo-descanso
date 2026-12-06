@@ -14,7 +14,12 @@ for (const c of casos) {
   test(`precio ${c.modelo} ${c.tamano}${c.dos ? " dos lados" : ""}`, async ({ page }) => {
     await page.goto("/es/colchones");
     await page.goto("/es#configurador");
+    // Antes de hidratar, React restablece los radios controlados (WebKit hidrata más tarde).
+    await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
     const cfg = page.getByTestId("seccion-configurador");
+    await expect(cfg).toBeInViewport();
+    // Deja terminar el revelado lateral de los grupos para no hacer clic sobre un blanco en movimiento.
+    await page.waitForTimeout(1200);
     await cfg.getByRole("radio", { name: c.modelo, exact: true }).check();
     await cfg.getByRole("radio", { name: new RegExp(`^${c.tamano}`) }).check();
     if (c.dos) await cfg.getByTestId("interruptor-dos-lados").check();

@@ -20,11 +20,12 @@ for (const ruta of ["/es", "/en", "/es/colchones/chingaza", "/en/showroom", "/es
   });
 }
 
-test("skip link lleva al contenido", async ({ page, isMobile }) => {
+test("skip link lleva al contenido", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile);
   await page.goto("/es");
   await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
-  await page.keyboard.press("Tab");
+  // WebKit, como Safari, solo enfoca enlaces con Tab si se pulsa con Alt.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   const skip = page.getByRole("link", { name: "Saltar al contenido" });
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
