@@ -9,7 +9,7 @@ otra marca. Se recomprimieron a WebP.
 |---|---|
 | `public/img/v2/hero-dormitorio.webp` | Portada; imagen Open Graph |
 | `public/img/v2/paramo-dorado.webp` | Origen; pie de página |
-| `public/img/v2/capa-1-funda.webp` … `capa-4-latex.webp` | Secuencia de capas (recortadas y alineadas en un mismo lienzo) |
+| `public/seq/colchon/` (240 fotogramas `l/` 1280×720 y `p/` 540×960, `poster.webp`, `poster-p.webp`) | Película de la portada: el colchón se abre capa por capa hasta el bordado (secuencia generada y extraída a WebP con ffmpeg) |
 | `public/img/v2/capas-foto.webp` | Materiales; «Ver por dentro» en el visor |
 | `public/img/v2/colchon-recorte.webp` | Colección |
 | `public/img/v2/oficio-esquila.webp`, `lana.webp`, `taller-manos.webp`, `oficio-reposo.webp` | Oficio; El taller |

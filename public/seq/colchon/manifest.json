@@ -1,0 +1,53 @@
+{
+  "frames": 240,
+  "pattern": "{dir}/%04d.webp",
+  "pad": 4,
+  "start": 1,
+  "landscape": {
+    "dir": "l",
+    "width": 1280,
+    "height": 720,
+    "bytes": 9538974
+  },
+  "portrait": {
+    "dir": "p",
+    "width": 540,
+    "height": 960,
+    "bytes": 4576562
+  },
+  "poster": "poster.webp",
+  "posterPortrait": "poster-p.webp",
+  "source": "Kling 4.0 (Higgsfield) image-to-video con fotogramas clave de GPT Image 2.6",
+  "durationSeconds": 20.04,
+  "beats": [
+    {
+      "frame": 0,
+      "label": "colchón completo"
+    },
+    {
+      "frame": 48,
+      "label": "vista explotada: 4 capas separadas"
+    },
+    {
+      "frame": 84,
+      "label": "la cámara entra entre las capas (coco arriba, lana abajo)"
+    },
+    {
+      "frame": 108,
+      "label": "macro de lana boyacense"
+    },
+    {
+      "frame": 140,
+      "label": "látex perforado"
+    },
+    {
+      "frame": 185,
+      "label": "sube por el canto de la funda (ribete oliva)"
+    },
+    {
+      "frame": 215,
+      "label": "botón capitoné y bordado del frailejón (final)"
+    }
+  ],
+  "beatsNote": "aproximados a partir de una muestra de 12 fotogramas; ajústalos viendo la secuencia"
+}
