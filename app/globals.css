@@ -554,6 +554,9 @@ html:not(.js) .coleccion-panel + .coleccion-panel {
   .oficio-marcador .t-etiqueta {
     display: none;
   }
+  .oficio-marcador svg {
+    width: 3.75rem;
+  }
   [data-modo="anclado"] .oficio-marcadores {
     gap: 0.5rem;
   }
