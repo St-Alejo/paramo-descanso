@@ -32,7 +32,9 @@ export function TransicionPagina() {
     if (hash) {
       requestAnimationFrame(() => {
         const objetivo = document.getElementById(hash);
-        if (objetivo) (lenis ? lenis.scrollTo(objetivo, { immediate: true, force: true }) : objetivo.scrollIntoView());
+        if (!objetivo) return;
+        if (lenis) lenis.scrollTo(objetivo, { immediate: true, force: true });
+        else objetivo.scrollIntoView();
       });
     }
     destino.current = null;
@@ -103,7 +105,6 @@ export function TransicionPagina() {
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   useEffect(() => {
@@ -113,7 +114,6 @@ export function TransicionPagina() {
       const el = cortina.current;
       if (el) gsap.delayedCall(0.75, descubrir);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (

@@ -16,7 +16,7 @@ export function FormularioCita({ lang }: { lang: Locale }) {
   const t = getDict(lang);
   const f = t.showroom.form;
   const id = useId();
-  const minimo = useMemo(manana, []);
+  const minimo = useMemo(() => manana(), []);
   const [errores, setErrores] = useState<{ nombre?: string; fecha?: string }>({});
   const [enlace, setEnlace] = useState<string | null>(null);
 

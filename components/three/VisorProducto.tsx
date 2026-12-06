@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
-import { detectarNivel, type Nivel } from "@/lib/capacidades";
+import { useNivel, type Nivel } from "@/lib/capacidades";
 import { getModelo, type ModeloSlug } from "@/lib/productos";
 import type { Config } from "@/lib/precio";
 import type { EstadoColchon } from "./Colchon";
@@ -18,7 +18,9 @@ type Props = { lang: Locale; slug: ModeloSlug; config: Config | null };
 export function VisorProducto({ lang, slug, config }: Props) {
   const t = getDict(lang).paginas.detalle;
   const modelo = getModelo(slug)!;
-  const [nivel, setNivel] = useState<Nivel>("estatico");
+  const detectado = useNivel();
+  const [fallo, setFallo] = useState(false);
+  const nivel: Nivel = fallo ? "estatico" : detectado;
   const [montar, setMontar] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [explotado, setExplotado] = useState(false);
@@ -26,8 +28,6 @@ export function VisorProducto({ lang, slug, config }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const invalidar = useRef<() => void>(() => {});
   const objetivo = useRef<EstadoColchon>({ explosion: 0, ...GROSORES[slug], firmeza: modelo.firmezaBase });
-
-  useLayoutEffect(() => setNivel(detectarNivel()), []);
 
   useEffect(() => {
     if (nivel === "estatico" || !caja.current) return;
@@ -54,7 +54,7 @@ export function VisorProducto({ lang, slug, config }: Props) {
   }, []);
   const onFallo = useCallback(() => {
     setMontar(false);
-    setNivel("estatico");
+    setFallo(true);
   }, []);
 
   useEffect(() => {

@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
-import { detectarNivel, type Nivel } from "@/lib/capacidades";
+import { useNivel, type Nivel } from "@/lib/capacidades";
 import { registrarGsap, ScrollTrigger } from "@/lib/motion";
 import { Acento, plano } from "@/components/ui/Acento";
 import type { EstadoAnatomia } from "@/components/three/EscenaAnatomia";
@@ -31,15 +31,13 @@ const activo = (tramos: [number, number][], p: number) => tramos.findIndex(([a, 
  */
 export function AnatomiaEscena({ lang }: { lang: Locale }) {
   const t = getDict(lang);
-  const [nivel, setNivel] = useState<Nivel>("estatico");
+  const detectado = useNivel();
+  const [fallo, setFallo] = useState(false);
+  const nivel: Nivel = fallo ? "estatico" : detectado;
   const [montar, setMontar] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const recorrido = useRef<HTMLDivElement>(null);
   const estado = useRef<EstadoAnatomia>({ progreso: 0 });
-
-  useLayoutEffect(() => {
-    setNivel(detectarNivel());
-  }, []);
 
   const seccion = () => recorrido.current?.closest<HTMLElement>("[data-testid='anatomia']") ?? null;
 
@@ -115,7 +113,7 @@ export function AnatomiaEscena({ lang }: { lang: Locale }) {
   }, []);
   const onFallo = useCallback(() => {
     setMontar(false);
-    setNivel("estatico");
+    setFallo(true);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, []);
 

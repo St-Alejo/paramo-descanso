@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fraunces, Schibsted_Grotesk } from "next/font/google";
 import { Emblema } from "@/components/ui/Emblema";
 import "./globals.css";
@@ -25,12 +26,12 @@ export default function GlobalNotFound() {
             La página que buscas no existe o cambió de lugar. <span lang="en">This page doesn’t exist.</span>
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="/es" className="boton boton-primario">
+            <Link href="/es" className="boton boton-primario">
               Volver al inicio
-            </a>
-            <a href="/en" lang="en" className="boton boton-borde">
+            </Link>
+            <Link href="/en" lang="en" className="boton boton-borde">
               Back home
-            </a>
+            </Link>
           </div>
         </main>
       </body>

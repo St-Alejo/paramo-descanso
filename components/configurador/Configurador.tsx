@@ -68,10 +68,12 @@ export function Configurador({ lang, modeloFijo, idPrefijo = "cfg", onCambio }: 
   const [cfg, setCfg] = useState<Config>(inicial);
   const tocado = useRef(false);
 
-  // Restaura desde la URL (?m=&t=&f=&d=&fb=) al montar.
+  // Restaura desde la URL (?m=&t=&f=&d=&fb=) al montar. Va en un efecto a propósito: la página es
+  // SSG y el HTML lleva la configuración por defecto; leer la URL en el render rompería la hidratación.
   useEffect(() => {
     const leida = leerConfig(new URLSearchParams(location.search), inicial);
     if (modeloFijo) leida.modelo = modeloFijo;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza con la URL tras hidratar
     setCfg(leida);
   }, [inicial, modeloFijo]);
 

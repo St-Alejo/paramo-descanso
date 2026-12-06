@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, Suspense, useMemo, useRef, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
@@ -43,23 +43,41 @@ function camaraEn(p: number, pos: THREE.Vector3, mira: THREE.Vector3) {
   mira.set(...a.mira).lerp(new THREE.Vector3(...b.mira), t);
 }
 
+/** Cámara y explosión de la anatomía; fuera de React porque muta objetos de three por cuadro. */
+class CamaraAnatomia {
+  private p: number | null = null;
+  private pos = new THREE.Vector3();
+  private mira = new THREE.Vector3();
+
+  /** Avanza un cuadro; devuelve true mientras el progreso amortiguado no alcance al real. */
+  paso(camera: THREE.Camera, destino: number, objetivo: EstadoColchon, alejar: number, dt: number): boolean {
+    const p = this.p === null ? destino : THREE.MathUtils.damp(this.p, destino, 5, Math.min(dt, 0.05));
+    this.p = Math.abs(p - destino) < 1e-4 ? destino : p;
+    objetivo.explosion = explosionEn(this.p);
+    camaraEn(this.p, this.pos, this.mira);
+    camera.position.copy(this.pos.sub(this.mira).multiplyScalar(alejar).add(this.mira));
+    camera.lookAt(this.mira);
+    return this.p !== destino;
+  }
+}
+
+/** Expone el invalidate del lienzo al ScrollTrigger de la sección. */
+function conectar(estado: { current: EstadoAnatomia }, invalidar: () => void) {
+  estado.current.invalidar = invalidar;
+  return () => {
+    estado.current.invalidar = undefined;
+  };
+}
+
 function Coreografia({ estado, objetivo }: { estado: { current: EstadoAnatomia }; objetivo: { current: EstadoColchon } }) {
   const { camera, invalidate, size } = useThree();
-  const p = useRef(estado.current.progreso);
   // Las claves están encuadradas para 16:10; en vertical la cámara se aleja para que el colchón quepa a lo ancho.
   const alejar = Math.max(1, Math.pow(1.45 / (size.width / size.height), 0.85));
-  const pos = useMemo(() => new THREE.Vector3(), []);
-  const mira = useMemo(() => new THREE.Vector3(), []);
-  estado.current.invalidar = invalidate;
+  const camara = useMemo(() => new CamaraAnatomia(), []);
+  useEffect(() => conectar(estado, invalidate), [estado, invalidate]);
+  useEffect(() => invalidate(), [alejar, invalidate]);
   useFrame((_, dt) => {
-    const destino = estado.current.progreso;
-    p.current = THREE.MathUtils.damp(p.current, destino, 5, Math.min(dt, 0.05));
-    if (Math.abs(p.current - destino) < 1e-4) p.current = destino;
-    objetivo.current.explosion = explosionEn(p.current);
-    camaraEn(p.current, pos, mira);
-    camera.position.copy(pos.sub(mira).multiplyScalar(alejar).add(mira));
-    camera.lookAt(mira);
-    if (p.current !== destino) invalidate();
+    if (camara.paso(camera, estado.current.progreso, objetivo.current, alejar, dt)) invalidate();
   });
   return null;
 }

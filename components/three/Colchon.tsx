@@ -38,6 +38,47 @@ export function alturas(e: Pick<EstadoColchon, "explosion" | "latex" | "lana">) 
   return centros;
 }
 
+/**
+ * Lleva las capas del GLB hacia el estado objetivo con amortiguado. Vive fuera de React:
+ * muta objetos de three por cuadro sin provocar renders.
+ */
+class AnimadorColchon {
+  private nodos: Record<(typeof CAPAS)[number], THREE.Object3D>;
+  private matLatex: THREE.MeshStandardMaterial | undefined;
+  private actual: EstadoColchon | null = null;
+  private tinte = new THREE.Color();
+
+  constructor(modelo: THREE.Object3D) {
+    this.nodos = {} as Record<(typeof CAPAS)[number], THREE.Object3D>;
+    CAPAS.forEach((c) => (this.nodos[c] = modelo.getObjectByName(c)!));
+    const m = this.nodos.latex as THREE.Mesh;
+    this.matLatex = (m.isMesh ? m.material : (m.children[0] as THREE.Mesh)?.material) as THREE.MeshStandardMaterial;
+  }
+
+  /** Avanza un cuadro; devuelve true mientras no haya llegado al objetivo. */
+  paso(o: EstadoColchon, dt: number, rapidez: number): boolean {
+    if (!this.actual) {
+      this.actual = { ...o };
+      this.tinte.copy(TINTE[o.firmeza]);
+    }
+    const a = this.actual;
+    const k = Math.min(dt, 0.05);
+    a.explosion = THREE.MathUtils.damp(a.explosion, o.explosion, rapidez, k);
+    a.latex = THREE.MathUtils.damp(a.latex, o.latex, rapidez, k);
+    a.lana = THREE.MathUtils.damp(a.lana, o.lana, rapidez, k);
+    this.tinte.lerp(TINTE[o.firmeza], 1 - Math.exp(-rapidez * k));
+    const c = alturas(a);
+    CAPAS.forEach((n) => (this.nodos[n].position.y = c[n]));
+    this.nodos.latex.scale.y = a.latex / ALTO_GLB.latex;
+    this.nodos.lana.scale.y = a.lana / ALTO_GLB.lana;
+    this.matLatex?.color.copy(this.tinte);
+    const resta =
+      Math.abs(a.explosion - o.explosion) + Math.abs(a.latex - o.latex) + Math.abs(a.lana - o.lana) +
+      Math.abs(this.tinte.r - TINTE[o.firmeza].r);
+    return resta > 1e-4;
+  }
+}
+
 type Props = {
   url: string;
   objetivo: { current: EstadoColchon };
@@ -62,18 +103,7 @@ export function Colchon({ url, objetivo, rapidez = 6, onListo }: Props) {
     return copia;
   }, [scene]);
 
-  const nodos = useMemo(() => {
-    const n = {} as Record<(typeof CAPAS)[number], THREE.Object3D>;
-    CAPAS.forEach((c) => (n[c] = modelo.getObjectByName(c)!));
-    return n;
-  }, [modelo]);
-  const matLatex = useMemo(() => {
-    const m = nodos.latex as THREE.Mesh;
-    return (m.isMesh ? m.material : (m.children[0] as THREE.Mesh)?.material) as THREE.MeshStandardMaterial;
-  }, [nodos]);
-
-  const actual = useMemo<EstadoColchon>(() => ({ ...objetivo.current }), [objetivo]);
-  const tinte = useMemo(() => TINTE[objetivo.current.firmeza].clone(), [objetivo]);
+  const animador = useMemo(() => new AnimadorColchon(modelo), [modelo]);
 
   useEffect(() => {
     onListo?.();
@@ -81,21 +111,7 @@ export function Colchon({ url, objetivo, rapidez = 6, onListo }: Props) {
   }, [onListo, invalidate]);
 
   useFrame((_, dt) => {
-    const o = objetivo.current;
-    const k = Math.min(dt, 0.05);
-    actual.explosion = THREE.MathUtils.damp(actual.explosion, o.explosion, rapidez, k);
-    actual.latex = THREE.MathUtils.damp(actual.latex, o.latex, rapidez, k);
-    actual.lana = THREE.MathUtils.damp(actual.lana, o.lana, rapidez, k);
-    tinte.lerp(TINTE[o.firmeza], 1 - Math.exp(-rapidez * k));
-    const c = alturas(actual);
-    CAPAS.forEach((n) => (nodos[n].position.y = c[n]));
-    nodos.latex.scale.y = actual.latex / ALTO_GLB.latex;
-    nodos.lana.scale.y = actual.lana / ALTO_GLB.lana;
-    if (matLatex) matLatex.color.copy(tinte);
-    const resta =
-      Math.abs(actual.explosion - o.explosion) + Math.abs(actual.latex - o.latex) + Math.abs(actual.lana - o.lana) +
-      Math.abs(tinte.r - TINTE[o.firmeza].r);
-    if (resta > 1e-4) invalidate();
+    if (animador.paso(objetivo.current, dt, rapidez)) invalidate();
   });
 
   return <primitive object={modelo} />;

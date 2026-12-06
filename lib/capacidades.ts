@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 export type Nivel = "alto" | "medio" | "estatico";
 
 function hayWebGL2(): boolean {
@@ -29,4 +31,16 @@ export function detectarNivel(): Nivel {
   if (params.get("nivel") === "medio") return "medio";
   const modesto = (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4 || innerWidth < 768;
   return modesto ? "medio" : "alto";
+}
+
+let cache: { q: string; n: Nivel } | null = null;
+const nivelCliente = (): Nivel => {
+  if (cache?.q !== location.search) cache = { q: location.search, n: detectarNivel() };
+  return cache.n;
+};
+const sinSuscripcion = () => () => {};
+
+/** Nivel 3D: "estatico" en el servidor y en la hidratación; el real después, sin efectos. */
+export function useNivel(): Nivel {
+  return useSyncExternalStore(sinSuscripcion, nivelCliente, () => "estatico");
 }

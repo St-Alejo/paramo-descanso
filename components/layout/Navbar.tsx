@@ -21,10 +21,12 @@ export function Navbar({ lang }: { lang: Locale }) {
     if (devolverFoco) requestAnimationFrame(() => boton.current?.focus());
   }, []);
 
-  // Cierra el menú al cambiar de ruta.
-  useEffect(() => {
+  // Cierra el menú al cambiar de ruta (ajuste durante el render, sin efecto).
+  const [rutaPrevia, setRutaPrevia] = useState(pathname);
+  if (rutaPrevia !== pathname) {
+    setRutaPrevia(pathname);
     setAbierto(false);
-  }, [pathname]);
+  }
 
   // Fondo inerte, scroll bloqueado, Esc y trampa de foco.
   useEffect(() => {
