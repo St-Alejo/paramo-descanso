@@ -2,7 +2,7 @@
 
 > Sitio ficticio de portafolio. Referencia de **lenguaje de movimiento**: caso "Safron" de MDX (ver `research/RESEARCH.md`).
 > Marca, paleta, tipografía, textos, modelos e imágenes son **nuevos**. Nada del sitio de referencia se copia.
-> Estado: **plan aprobado para ejecutar por fases**. No hay código de producto todavía.
+> Estado: **en ejecución** — ver la sección «Estado» al final.
 
 ## 0. Resumen ejecutivo
 
@@ -363,3 +363,28 @@ Proyectos: `chromium-desktop` (1440×900), `webkit-desktop`, `mobile-chrome` (Pi
 **Rendimiento (verificación fuera de Playwright o con CDP)**
 46. Lighthouse móvil: LCP < 2.5 s, CLS < 0.05, puntuaciones ≥ 90.
 47. Script `check:assets`: GLB, fuentes e imagen LCP dentro del presupuesto; JS inicial de ruta ≤ 160 KB gzip (lee el *build manifest*).
+
+## Estado
+
+_Actualizado: 2026-12-05._
+
+| Fase | Estado | Commit |
+|---|---|---|
+| F0 Base (Next.js, i18n, marca) | Hecha | `a496855` |
+| F1 Contenido sin animación | Hecha | `ed3038f` |
+| F2 Movimiento (Lenis, reveals, telón, menú, transiciones) | Hecha | `92a1c3e` |
+| F3 Escenas ancladas (manifiesto, oficio, máscara) | Hecha | `95414fc` |
+| F4 Assets 3D con Blender | Siguiente | — |
+| F5 Anatomía R3F, visor y configurador 3D | Pendiente | — |
+| F6 SEO, a11y, Lighthouse, suite completa ×2 | Pendiente | — |
+| F7 README, GitHub, Vercel, pruebas en vivo | Pendiente | — |
+
+**Último paso hecho:** F3 con 39 pruebas E2E en verde (escritorio, tableta y móvil).
+**Siguiente paso:** F4 — modelar en Blender el colchón por capas (GLB ≤ 1,2 MB y LOD ≤ 350 KB), renders de respaldo (`/img/render-*.jpg`, capitoné para `oficio-capitone.jpg`, dormitorio del showroom) y `docs/creditos.md`.
+
+### Decisiones tomadas durante la ejecución
+
+- **i18n nativo en lugar de next-intl:** segmento `app/[lang]/`, diccionarios TS en `messages/`, carpetas físicas en español y `rewrites` para las rutas en inglés (`/en/mattresses` → `/en/colchones`, etc.), con redirecciones 308 de las rutas físicas a las canónicas. Menos dependencias y todo SSG.
+- **Tema del navbar** medido en cada scroll (no con posiciones precalculadas), porque los pins cambian el alto de la página.
+- **Reveals de grupo:** desplazamiento lateral solo en ≥ 1024 px; por debajo, vertical, para no salir del viewport.
+- **Playwright local:** 2 workers, 1 reintento y sin trazas; la máquina se satura con más.
