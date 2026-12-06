@@ -13,7 +13,7 @@
 - **Objetivo del sitio:** convertir visitas en citas privadas al showroom, con el modelo, el tamaño, la firmeza y el precio ya elegidos en el mensaje de WhatsApp
 
 ## Dirección de arte
-- **Estilo:** lujo cálido (rediseño v2). El dormitorio a sangre abre la página; el colchón se desarma en sus cuatro capas al hacer scroll.
+- **Estilo:** lujo cálido con scroll cinematográfico (rediseño v3). El dormitorio a sangre abre la página; al bajar, una película de 240 fotogramas abre el colchón capa por capa hasta el bordado del frailejón.
 - **Paleta:** arena `#ECE5D8`, lino `#E0D5C2`, nogal `#2B2119`, tierra `#5F5145`, oliva `#55552F`, ocre `#8A5A12`, frailejón `#D9A93A`, ruana `#8F4426` (contrastes WCAG calculados en `PLAN.md`)
 - **Tipografías:** Fraunces (títulos, SOFT 100 e itálica de acento) / Schibsted Grotesk (texto y UI)
 - **Decisiones clave:**
@@ -29,8 +29,8 @@
 
 ## Funcionalidades
 - Telón de entrada en CSS (≤ 1,3 s, una vez por sesión) y entrada del titular con máscaras por palabra.
-- Secuencia fijada de capas: el colchón armado se desarma, nombra funda capitoné, fibra de coco, lana y látex, y se vuelve a armar (más corta en el teléfono; con reduced-motion, la foto de capas y la lista).
-- Oficio en cuatro paneles a pantalla completa, sin pin.
+- Película con el scroll: 240 fotogramas en un lienzo fijo (carga progresiva, variante vertical en el teléfono), tarjetas de vidrio por material y tres versos que entran por palabras. Con reduced-motion o sin JS, el póster y el texto en flujo.
+- Origen: la foto crece hasta la pantalla (Flip). Oficio en etapas fijadas con máscara de abajo arriba e índice que se vuelve onda. Cierre: el frailejón crece ×15 y gira 35° hasta mostrar el showroom.
 - Visor 3D por modelo con giro y firmeza; la vista de capas muestra la foto de las cuatro capas. Póster mientras carga.
 - Configurador de modelo, tamaño, firmeza y dos lados con precio en COP; el estado vive en la URL y el mensaje de WhatsApp sale en el idioma de la página.
 - Formulario de cita con validación, menú-cortina, transiciones entre páginas y navbar que cambia de tema sobre secciones oscuras.
@@ -41,7 +41,7 @@
 - SEO: metadatos y OG por página e idioma, `hreflang`, sitemap, robots, manifest e iconos propios.
 
 ## Calidad
-- **Pruebas:** 196 pruebas E2E con Playwright en Chromium (escritorio, tablet y móvil) y WebKit. Cubren:
+- **Pruebas:** 224 pruebas E2E (202 activas) con Playwright en Chromium (escritorio, tablet y móvil) y WebKit. Cubren:
   - scroll completo
   - navegación rápida y cambio de idioma a mitad de una animación
   - reduced-motion, sin JS y sin WebGL

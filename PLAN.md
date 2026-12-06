@@ -486,3 +486,28 @@ el visor de la ficha y se conserva uno.
   accesibilidad, buenas prácticas y SEO 100 en las cuatro.
 - **Pendiente honesto:** la captura completa a 1440 deja una pantalla de fondo liso bajo la secuencia de capas (es el
   recorrido fijado, visto sin scroll); no hay secuencia de fotogramas CGI como en sitios de referencia.
+
+## Rediseño v3 — secuencias con el scroll (2026-12-06)
+
+Brief completo en `docs/REDISENO-V3.md`. Motor y coreografías con código propio (nada copiado de la referencia).
+
+- **Portada:** Hero → Origen (la foto crece hasta la pantalla: Flip + pin, solo ≥ 1024 px apaisado) → **Película**
+  (secuencia de 240 fotogramas en `<canvas>` fijo, 900svh / 650svh en móvil) → Oficio en etapas fijadas (máscara de abajo
+  arriba, índice lateral cuya línea se vuelve onda) → Colección → Configurador → Voces → Showroom con cierre (el frailejón
+  escala ×15 y gira 35° hasta revelar la casa) → Preguntas → Pie. Se retira Capas y sus cuatro imágenes.
+- **Motor (`lib/secuencia.ts`):** lee `manifest.json` (`frames`, `pattern` `{dir}/%04d.webp`, `landscape`/`portrait`);
+  carga por pasos 1/8 → 1/4 → 1/2 → todo con 6 descargas a la vez y `decode()`; pinta el fotograma cargado más cercano
+  con ajuste *cover* y DPR ≤ 2; solo repinta si cambia; variante `p/` en vertical o < 768 px y cambia al girar.
+  La descarga empieza a 1,5 pantallas de la sección **y** tras el primer gesto de desplazamiento (quien no baja no
+  descarga fotogramas ni compiten con el LCP). Sin JS, con reduced-motion o si fallan los fotogramas: póster
+  (`<picture>` con `poster-p.webp` en vertical) y tarjetas y versos en flujo.
+- **Línea de tiempo (scrub 1.05):** coco (fotograma 78) → tarjeta de vidrio → lana (104) → tarjeta → látex (150) →
+  tarjeta → bordado (200) → hasta 239 mientras sube un velo de lana y entran tres versos por palabras en turba
+  (el bordado es claro: nada de oscurecer).
+- **Global:** reveals `blur(20px) → 0` con `cubic-bezier(0.6, 0.08, 0.02, 0.99)` (`ease: "sf"`), Lenis `wheelMultiplier`
+  0,6.
+- **Pruebas:** 202 pasan, 22 omitidas por diseño (4 proyectos). Nuevas: la película avanza (índice > 0), queda fijada y
+  muestra las 3 tarjetas y el último verso; origen crece; oficio por etapas con onda y máscara; cierre ×15; reduced-motion
+  con póster y lienzo oculto; sin JS con póster y materiales.
+- **Pendiente honesto:** Lighthouse local de esta sesión no es fiable (otras sesiones con `next dev` activos: TBT de 2–5 s
+  incluso en páginas que v3 no tocó); la medición válida es la de producción.
