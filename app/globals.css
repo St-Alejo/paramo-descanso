@@ -597,3 +597,83 @@ html:not(.js) .coleccion-panel + .coleccion-panel {
     min-width: 0;
   }
 }
+
+/* ---------- Anatomía 3D ---------- */
+[data-modo="3d"] [data-anatomia-estatica] {
+  display: none;
+}
+.anatomia-recorrido {
+  position: relative;
+  height: 500svh;
+}
+.anatomia-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.anatomia-lienzo {
+  position: absolute;
+  inset: 0;
+}
+.anatomia-tarjetas {
+  position: absolute;
+  inset: auto var(--pad) 2rem var(--pad);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .anatomia-tarjetas {
+    inset: auto auto 18svh var(--pad);
+    width: min(26rem, 32vw);
+  }
+}
+.anatomia-flotante {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--color-niebla) 16%, transparent);
+  background: color-mix(in oklab, var(--color-turba) 55%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8%);
+  /* Sale rápido y entra después: nunca hay dos a la vista. */
+  transition:
+    opacity 0.35s var(--ease-calma),
+    transform 0.35s var(--ease-calma),
+    visibility 0s linear 0.35s;
+}
+.anatomia-flotante[data-activa="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease-calma) 0.35s,
+    transform 1s var(--ease-calma) 0.35s,
+    visibility 0s linear 0.35s;
+}
+.anatomia-versos {
+  position: absolute;
+  inset: calc(var(--nav-h) + 3svh) var(--pad) auto var(--pad);
+  text-align: center;
+  pointer-events: none;
+}
+.anatomia-versos p {
+  text-shadow: 0 2px 24px rgb(27 33 29 / 0.55);
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity 0.4s var(--ease-calma),
+    transform 0.6s var(--ease-calma);
+}
+.anatomia-versos p[data-activa="true"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-calma) 0.3s,
+    transform 1.2s var(--ease-calma) 0.3s;
+}
