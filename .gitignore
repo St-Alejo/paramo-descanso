@@ -60,3 +60,6 @@ next-env.d.ts
 
 # Fuentes originales (OFL) para scripts/subset-fuentes.mjs; se descargan de github.com/google/fonts
 /assets/fuentes/
+
+.vercel
+.env*
