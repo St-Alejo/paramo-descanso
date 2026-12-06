@@ -374,13 +374,13 @@ _Actualizado: 2026-12-05._
 | F1 Contenido sin animación | Hecha | `ed3038f` |
 | F2 Movimiento (Lenis, reveals, telón, menú, transiciones) | Hecha | `92a1c3e` |
 | F3 Escenas ancladas (manifiesto, oficio, máscara) | Hecha | `95414fc` |
-| F4 Assets 3D con Blender | Hecha | ver git log |
-| F5 Anatomía R3F, visor y configurador 3D | Siguiente | — |
-| F6 SEO, a11y, Lighthouse, suite completa ×2 | Pendiente | — |
+| F4 Assets 3D con Blender | Hecha | `ea1b8cb` |
+| F5 Anatomía R3F, visor y configurador 3D | Hecha | `392e687` |
+| F6 SEO, a11y, Lighthouse, suite completa ×2 | Siguiente | — |
 | F7 README, GitHub, Vercel, pruebas en vivo | Pendiente | — |
 
-**Último paso hecho:** F4 — `colchon.glb` 400 KB (17 k triángulos) y `colchon-lod.glb` 31 KB, renders de los tres modelos, explotado y capitoné; `npm run check:assets` en verde.
-**Siguiente paso:** F5 — escena R3F de anatomía (carga diferida, `data-progreso`, niveles alto/medio/estático, `?estatico=1`), visor de producto y configurador conectado al 3D; pruebas #21–#29.
+**Último paso hecho:** F5 — anatomía 3D (niveles alto/medio/estático, carga diferida, cámara adaptada a vertical), visor con giro, vista explotada y firmeza; 57 pruebas E2E de la fase en verde en escritorio, tablet y móvil.
+**Siguiente paso:** F6 — sitemap, robots, imagen OG, manifest y favicon; limpiar los 13 errores de lint `react-hooks` (React Compiler); Lighthouse móvil; suite completa (incluida WebKit) dos veces seguidas en verde.
 
 ### Decisiones tomadas durante la ejecución
 
@@ -391,4 +391,6 @@ _Actualizado: 2026-12-05._
 - **Texturas WebP en lugar de KTX2:** no hay `toktx` en la máquina; con WebP + Meshopt el GLB queda en 400 KB (objetivo 1,2 MB).
 - **Assets 3D por código:** `scripts/blender/colchon.py` genera geometría y texturas (numpy) en Blender sin interfaz, sin tocar la sesión de Blender abierta de Raíz. Los intermedios (`*-raw.glb`, texturas, PNG) no se versionan.
 - **Sin render de dormitorio:** el showroom conserva la foto real `editorial-cuarto.jpg`; un cuarto en CG sencillo se veía peor.
+- **GLB descargado con `fetch` propio** (`components/three/datos.ts`) y pasado como URL blob al lienzo: un 500 se convierte en respaldo estático sin errores no controlados, que `useGLTF` dejaba escapar.
+- **Cámara de la anatomía:** claves encuadradas para 16:10; en vertical se alejan con `(1,45 / aspecto)^0,85`.
 - **Fuentes de imagen hasta 600 KB:** next/image entrega variantes AVIF/WebP redimensionadas; las fotos con niebla y grano no bajan de ~500 KB sin perder calidad.
