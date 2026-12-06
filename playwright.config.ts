@@ -8,12 +8,12 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
-  retries: 0,
+  workers: 2,
+  retries: process.env.CI ? 0 : 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
-    trace: "retain-on-failure",
+    trace: "off",
     locale: "es-CO",
   },
   projects: [

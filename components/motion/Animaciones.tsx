@@ -1,0 +1,205 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { gsap, mq, registrarGsap, ScrollTrigger, SplitText } from "@/lib/motion";
+import { escenas } from "./escenas";
+
+/** Tema del navbar según la sección que tiene debajo (funciona también sin movimiento). */
+function temaNavbar() {
+  const nav = document.getElementById("navbar");
+  if (!nav) return () => {};
+  // Se mide en cada cuadro con scroll: no depende de posiciones calculadas antes de que la página se asiente.
+  let pendiente = false;
+  const medir = () => {
+    pendiente = false;
+    const y = (nav.offsetHeight || 72) / 2;
+    const oscuro = [...document.querySelectorAll("[data-tema-seccion='oscuro']")].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.top <= y && r.bottom > y;
+    });
+    const tema = oscuro ? "oscuro" : "claro";
+    if (nav.dataset.tema !== tema) nav.dataset.tema = tema;
+  };
+  const programar = () => {
+    if (!pendiente) {
+      pendiente = true;
+      requestAnimationFrame(medir);
+    }
+  };
+  medir();
+  window.addEventListener("scroll", programar, { passive: true });
+  window.addEventListener("resize", programar);
+  ScrollTrigger.addEventListener("refresh", programar);
+  return () => {
+    window.removeEventListener("scroll", programar);
+    window.removeEventListener("resize", programar);
+    ScrollTrigger.removeEventListener("refresh", programar);
+    nav.dataset.tema = "claro";
+  };
+}
+
+function reveals() {
+  // Titulares: líneas con máscara.
+  document.querySelectorAll<HTMLElement>("[data-split]:not([data-split='hero'])").forEach((el) => {
+    SplitText.create(el, {
+      type: "lines",
+      mask: "lines",
+      linesClass: "linea",
+      autoSplit: true,
+      aria: "none",
+      onSplit: (self) =>
+        gsap.from(self.lines, {
+          yPercent: 105,
+          duration: 1.4,
+          stagger: 0.09,
+          ease: "calma",
+          scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none reverse" },
+        }),
+    });
+  });
+
+  // Párrafo que se ilumina palabra a palabra con el scroll.
+  document.querySelectorAll<HTMLElement>("[data-split-palabras]").forEach((el) => {
+    SplitText.create(el, {
+      type: "words",
+      aria: "none",
+      onSplit: (self) =>
+        gsap.fromTo(
+          self.words,
+          { opacity: 0.18 },
+          { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 55%", scrub: 1 } },
+        ),
+    });
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+    gsap.from(el, {
+      y: 24,
+      autoAlpha: 0,
+      duration: 1,
+      ease: "calma",
+      scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none reverse" },
+    });
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-fade-grupo]").forEach((grupo) => {
+    const items = grupo.querySelectorAll("[data-fade-item]");
+    // En columnas estrechas el desplazamiento lateral sacaría los elementos del viewport.
+    const lateral = window.matchMedia("(min-width: 1024px)").matches;
+    gsap.from(items, {
+      x: lateral ? 40 : 0,
+      y: lateral ? 0 : 24,
+      autoAlpha: 0,
+      duration: 0.8,
+      stagger: 0.1,
+      ease: "calma",
+      scrollTrigger: { trigger: grupo, start: "top 88%", toggleActions: "play none none reverse" },
+    });
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { yPercent: 0 },
+      { yPercent: Number(el.dataset.parallax) || -8, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 } },
+    );
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-revelar-clip]").forEach((el) => {
+    const img = el.querySelector("img");
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top bottom", end: "center 55%", scrub: 1 } });
+    tl.fromTo(el, { clipPath: "inset(12% 12% 12% 12%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none" });
+    if (img) tl.fromTo(img, { scale: 1.1 }, { scale: 1, ease: "none" }, 0);
+  });
+
+  gsap.utils.toArray<SVGElement>("[data-draw]").forEach((svg) => {
+    const trazos = svg.querySelectorAll("path, circle");
+    gsap.set(trazos, { strokeDasharray: 1 });
+    gsap.fromTo(
+      trazos,
+      { strokeDashoffset: 1 },
+      { strokeDashoffset: 0, stagger: 0.02, ease: "none", scrollTrigger: { trigger: svg, start: "top 95%", end: "bottom 70%", scrub: 1.3 } },
+    );
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-linea-progreso]").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { scaleY: 0 },
+      { scaleY: 1, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top 70%", end: "bottom 60%", scrub: 1.3 } },
+    );
+  });
+
+  gsap.utils.toArray<SVGElement>("[data-curvas]").forEach((el) => {
+    gsap.fromTo(el, { yPercent: 4 }, { yPercent: -4, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 1 } });
+  });
+}
+
+/** Entrada de la portada: espera al telón si lo hay. */
+function entradaHero() {
+  const hero = document.querySelector<HTMLElement>("[data-testid='hero']");
+  if (!hero) return;
+  const h1 = hero.querySelector<HTMLElement>("[data-split='hero']");
+  const ins = hero.querySelectorAll("[data-hero-in]");
+  const img = hero.querySelector("[data-hero-imagen] img");
+  const texto = hero.querySelector("[data-hero-texto]");
+  const tl = gsap.timeline({ paused: true });
+  if (h1) {
+    const split = SplitText.create(h1, { type: "lines,words", mask: "lines", aria: "none" });
+    gsap.set(h1, { visibility: "visible" });
+    tl.from(split.words, { yPercent: 110, duration: 1.4, stagger: 0.045, ease: "calma" }, 0.1);
+  }
+  if (img) tl.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 2.4, ease: "calma" }, 0);
+  tl.fromTo(ins, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.1, ease: "calma" }, 0.5);
+  hero.dataset.entrada = "lista";
+
+  const arrancar = () => {
+    if (tl.progress() === 0 && !tl.isActive()) tl.play();
+  };
+  if (document.documentElement.classList.contains("telon")) {
+    window.addEventListener("paramo:telon-sube", arrancar, { once: true });
+    window.addEventListener("paramo:telon-fuera", arrancar, { once: true });
+  } else arrancar();
+
+  // Salida suave al irse de la portada.
+  if (texto)
+    gsap.to(texto, { yPercent: -12, autoAlpha: 0.15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom 20%", scrub: true } });
+  const capa = hero.querySelector("[data-hero-imagen]");
+  if (capa) gsap.to(capa, { yPercent: 14, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+}
+
+/** Orquestador por ruta: crea y revierte todas las animaciones de la página activa. */
+export function Animaciones() {
+  const pathname = usePathname();
+  useEffect(() => {
+    registrarGsap();
+    // Ayuda para pruebas: número de ScrollTriggers vivos.
+    (window as unknown as { __st?: () => number }).__st = () => ScrollTrigger.getAll().length;
+    const mm = gsap.matchMedia();
+    let quitarTema = () => {};
+    const raf = requestAnimationFrame(() => {
+      quitarTema = temaNavbar();
+      mm.add(mq.movimiento, () => {
+        entradaHero();
+        reveals();
+      });
+      escenas(mm);
+      ScrollTrigger.refresh();
+      document.documentElement.dataset.animaciones = "listas";
+    });
+    let vivo = true;
+    document.fonts?.ready.then(() => vivo && ScrollTrigger.refresh());
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad);
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", onLoad);
+      quitarTema();
+      mm.revert();
+      delete document.documentElement.dataset.animaciones;
+    };
+  }, [pathname]);
+  return null;
+}

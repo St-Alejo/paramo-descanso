@@ -345,156 +345,114 @@ html:not(.telon) #telon {
   display: none;
 }
 
-/* Menú-cortina (estado base sin GSAP) */
+/* Menú-cortina: entra desde abajo y al cerrar sigue subiendo */
 .menu-cortina {
-  clip-path: inset(0 0 100% 0);
   visibility: hidden;
-  transition:
-    clip-path 1.1s var(--ease-telon),
-    visibility 0s linear 1.1s;
+  clip-path: inset(100% 0 0 0);
 }
 .menu-cortina[data-estado="abierto"] {
-  clip-path: inset(0 0 0 0);
   visibility: visible;
-  transition:
-    clip-path 1.1s var(--ease-telon),
-    visibility 0s;
+  clip-path: inset(0 0 0 0);
+  animation: cortina-abre 1.1s var(--ease-telon) both;
+}
+.menu-cortina[data-estado="cerrado"] {
+  animation: cortina-cierra 1s var(--ease-telon) both;
+}
+@keyframes cortina-abre {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes cortina-cierra {
+  0% {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+  }
+  99% {
+    visibility: visible;
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+.menu-cortina[data-estado="abierto"] .menu-item {
+  animation: sube-item 0.9s var(--ease-calma) both;
+  animation-delay: calc(0.45s + var(--i, 0) * 0.05s);
+}
+.menu-cortina[data-estado="abierto"] .menu-ilustracion {
+  animation: crece-ilustracion 2s var(--ease-calma) both;
+}
+@keyframes sube-item {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+@keyframes crece-ilustracion {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-cortina,
-  .menu-cortina[data-estado="abierto"] {
+  .menu-cortina[data-estado="abierto"],
+  .menu-cortina[data-estado="cerrado"] {
     clip-path: none;
+    animation-name: cortina-fundido;
+    animation-duration: 0.15s !important;
+  }
+  .menu-cortina[data-estado="cerrado"] {
+    animation-name: cortina-fundido-sale;
+  }
+}
+@keyframes cortina-fundido {
+  from {
     opacity: 0;
-    transition:
-      opacity 0.18s linear,
-      visibility 0s linear 0.18s;
   }
-  .menu-cortina[data-estado="abierto"] {
+}
+@keyframes cortina-fundido-sale {
+  0% {
     opacity: 1;
-    transition: opacity 0.18s linear;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
-/* ---------- Oficio: modo en flujo (sin JS / reduced-motion) ---------- */
-.oficio-etapas {
-  display: grid;
-  gap: clamp(3rem, 8vw, 7rem);
-  padding-inline: var(--pad);
-  padding-bottom: clamp(4rem, 10vw, 8rem);
-  max-width: 96rem;
-  margin-inline: auto;
+/* Portada: con movimiento, el titular espera a la entrada (respaldo a los 3 s si falla JS) */
+html.mov [data-split="hero"],
+html.mov [data-hero-in] {
+  visibility: hidden;
+  animation: mostrar-respaldo 0s 3s forwards;
 }
-.oficio-etapa {
-  display: grid;
-  gap: 1.75rem;
-  align-items: center;
+[data-entrada="lista"] [data-split="hero"],
+[data-entrada="lista"] [data-hero-in] {
+  animation: none;
 }
-.oficio-fondo {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.oficio-velo {
-  display: none;
-}
-.oficio-marcadores {
-  display: none;
-}
-@media (min-width: 768px) {
-  .oficio-etapa {
-    grid-template-columns: 1.2fr 1fr;
-    gap: 4rem;
-  }
-  .oficio-etapa:nth-child(even) .oficio-fondo {
-    order: 2;
+@keyframes mostrar-respaldo {
+  to {
+    visibility: visible;
   }
 }
-
-/* ---------- Oficio: modo anclado (lo activa JS con data-modo) ---------- */
-.oficio[data-modo="anclado"] .oficio-recorrido {
-  height: 400svh;
-  position: relative;
+/* Telón: si JS no lo retira, se va solo */
+html.telon #telon {
+  animation: telon-respaldo 0.6s 2.6s forwards;
 }
-.oficio[data-modo="anclado"] .oficio-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-.oficio[data-modo="anclado"] .oficio-etapas {
-  display: block;
-  padding: 0;
-  max-width: none;
-  height: 100%;
-}
-.oficio[data-modo="anclado"] .oficio-etapa {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-.oficio[data-modo="anclado"] .oficio-fondo {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-.oficio[data-modo="anclado"] .oficio-velo {
-  display: block;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(27, 33, 29, 0.78) 0%, rgba(27, 33, 29, 0.35) 60%, rgba(27, 33, 29, 0.2) 100%);
-}
-.oficio[data-modo="anclado"] .oficio-texto {
-  position: absolute;
-  left: var(--pad);
-  bottom: clamp(5.5rem, 14vh, 9rem);
-  max-width: min(36rem, calc(100% - 2 * var(--pad)));
-}
-.oficio[data-modo="anclado"] .oficio-marcadores {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  position: absolute;
-  right: var(--pad);
-  top: 50%;
-  transform: translateY(-50%);
-}
-.oficio-marcador {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.9rem;
-  color: var(--color-bruma);
-  opacity: 0.6;
-  transition: opacity 0.6s var(--ease-hover), color 0.6s var(--ease-hover);
-}
-.oficio-marcador[data-activo="true"] {
-  opacity: 1;
-  color: var(--color-niebla);
-}
-@media (max-width: 767px) {
-  .oficio[data-modo="anclado"] .oficio-velo {
-    background: linear-gradient(180deg, rgba(27, 33, 29, 0.25) 0%, rgba(27, 33, 29, 0.85) 75%);
+@keyframes telon-respaldo {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
   }
-  .oficio[data-modo="anclado"] .oficio-texto {
-    bottom: 4.5rem;
-  }
-  .oficio[data-modo="anclado"] .oficio-marcadores {
-    top: auto;
-    bottom: 1.75rem;
-    left: var(--pad);
-    right: auto;
-    transform: none;
-    flex-direction: row;
-    gap: 0.6rem;
-  }
-  .oficio-marcador .t-etiqueta {
-    display: none;
-  }
-  .oficio-marcador svg {
-    width: 2.25rem;
-  }
+}
+.linea {
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
 }
 
 /* Pestañas: sin JS se ven todos los paneles; con JS solo el activo */
@@ -503,4 +461,136 @@ html.js .coleccion-panel[data-activo="false"] {
 }
 html:not(.js) .coleccion-panel + .coleccion-panel {
   margin-top: 4rem;
+}
+
+/* ---------- Oficio: flujo (sin JS / reduced-motion) ---------- */
+.oficio-etapas {
+  display: grid;
+  gap: 4rem;
+  padding: 0 var(--pad) 6rem;
+  max-width: 96rem;
+  margin-inline: auto;
+}
+.oficio-fondo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.oficio-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(27 33 29 / 0.82), rgb(27 33 29 / 0.15) 55%, transparent);
+}
+.oficio-texto {
+  margin-top: 1.5rem;
+}
+.oficio-marcadores {
+  display: none;
+}
+
+/* ---------- Oficio: tramo anclado (lo activa JS con movimiento) ---------- */
+[data-modo="anclado"] .oficio-recorrido {
+  height: 400svh;
+}
+[data-modo="anclado"] .oficio-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+[data-modo="anclado"] .oficio-etapas {
+  display: block;
+  padding: 0;
+  max-width: none;
+  position: absolute;
+  inset: 0;
+}
+[data-modo="anclado"] .oficio-etapa {
+  position: absolute;
+  inset: 0;
+}
+[data-modo="anclado"] .oficio-fondo {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+/* Cada fondo siguiente se revela de abajo arriba con un borde degradado (--b de 0 a 1). */
+[data-modo="anclado"] .oficio-etapa + .oficio-etapa .oficio-fondo {
+  --b: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--b) * 130% - 30%), transparent calc(var(--b) * 130%));
+  mask-image: linear-gradient(to top, #000 calc(var(--b) * 130% - 30%), transparent calc(var(--b) * 130%));
+}
+[data-modo="anclado"] .oficio-texto {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(6rem, 14svh, 9rem);
+  margin: 0;
+  z-index: 10;
+}
+[data-modo="anclado"] .oficio-marcadores {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 2rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  color: var(--color-bruma);
+}
+.oficio-marcador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: color 0.6s var(--ease-hover);
+}
+.oficio-marcador[data-activo="true"] {
+  color: var(--color-frailejon);
+}
+@media (max-width: 767px) {
+  .oficio-marcador .t-etiqueta {
+    display: none;
+  }
+  [data-modo="anclado"] .oficio-marcadores {
+    gap: 0.5rem;
+  }
+}
+
+/* ---------- Máscara de frailejón ---------- */
+.mascara-capa,
+.mascara-solido {
+  display: none;
+}
+[data-mascara-tramo][data-modo="anclado"] {
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+[data-modo="anclado"] .mascara-capa {
+  --m: 22vmin;
+  display: block;
+  position: absolute;
+  inset: -50%;
+  background: var(--color-turba);
+  -webkit-mask: url("/img/roseta.svg") center / var(--m) var(--m) no-repeat;
+  mask: url("/img/roseta.svg") center / var(--m) var(--m) no-repeat;
+  will-change: transform;
+}
+[data-modo="anclado"] .mascara-solido {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--color-turba);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Los hijos de grid no se ensanchan por su contenido mínimo (evita desbordes en móvil). */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
 }

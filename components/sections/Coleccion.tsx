@@ -1,7 +1,6 @@
 import { getDict, type Locale } from "@/lib/i18n";
 import { Acento, plano } from "@/components/ui/Acento";
 import { Etiqueta } from "@/components/ui/Etiqueta";
-import { Emblema } from "@/components/ui/Emblema";
 import { ColeccionTabs } from "./ColeccionTabs";
 
 /** Marquee + máscara de frailejón (F3) que revela la colección oscura. */
@@ -24,9 +23,8 @@ export function Coleccion({ lang }: { lang: Locale }) {
             ))}
           </div>
         </div>
-        <div className="mascara-emblema pointer-events-none absolute inset-0 hidden items-center justify-center" aria-hidden="true" data-mascara="">
-          <Emblema className="w-40 text-musgo" trazo={1} />
-        </div>
+        <div className="mascara-capa" aria-hidden="true" data-mascara="" />
+        <div className="mascara-solido" aria-hidden="true" data-mascara-solido="" />
       </div>
       <div className="coleccion-galeria oscuro grano relative py-20 md:py-28" data-tema-seccion="oscuro" data-galeria="">
         <div className="contenedor">

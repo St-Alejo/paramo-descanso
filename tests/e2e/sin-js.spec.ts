@@ -4,7 +4,7 @@ test.use({ javaScriptEnabled: false });
 
 test("sin JavaScript el contenido, los precios y WhatsApp están visibles", async ({ page }) => {
   await page.goto("/es");
-  await expect(page.locator("#telon")).toHaveCount(0);
+  await expect(page.locator("#telon")).toBeHidden();
   await expect(page.locator("h1")).toBeVisible();
   for (const id of ["manifiesto", "oficio", "voces", "editorial", "anatomia", "coleccion", "seccion-configurador", "showroom", "faq"]) {
     await expect(page.getByTestId(id)).toBeAttached();

@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { SITE_URL, getDict, isLocale, locales } from "@/lib/i18n";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { Animaciones } from "@/components/motion/Animaciones";
+import { TransicionPagina } from "@/components/motion/TransicionPagina";
+import { Telon } from "@/components/motion/Telon";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -67,6 +71,10 @@ export default async function LayoutIdioma({ children, params }: LayoutProps<"/[
           {children}
         </main>
         <Footer lang={lang} />
+        <Telon texto={t.telon} />
+        <TransicionPagina />
+        <SmoothScroll />
+        <Animaciones />
       </body>
     </html>
   );

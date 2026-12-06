@@ -11,6 +11,7 @@ import { SelectorIdioma } from "./SelectorIdioma";
 export function Navbar({ lang }: { lang: Locale }) {
   const t = getDict(lang);
   const [abierto, setAbierto] = useState(false);
+  const [usado, setUsado] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -50,18 +51,15 @@ export function Navbar({ lang }: { lang: Locale }) {
         return;
       }
       if (e.key !== "Tab" || !panel.current) return;
+      // Trampa de foco: el botón del menú y los elementos del panel, en ciclo.
       const focos = [boton.current, ...panel.current.querySelectorAll<HTMLElement>("a[href],button")].filter(
-        Boolean,
-      ) as HTMLElement[];
-      const primero = focos[0];
-      const ultimo = focos[focos.length - 1];
-      if (e.shiftKey && document.activeElement === primero) {
-        e.preventDefault();
-        ultimo.focus();
-      } else if (!e.shiftKey && document.activeElement === ultimo) {
-        e.preventDefault();
-        primero.focus();
-      }
+        (el): el is HTMLElement => !!el && el.offsetParent !== null,
+      );
+      if (!focos.length) return;
+      e.preventDefault();
+      const i = focos.indexOf(document.activeElement as HTMLElement);
+      const siguiente = i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + focos.length) % focos.length;
+      focos[siguiente].focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -87,7 +85,11 @@ export function Navbar({ lang }: { lang: Locale }) {
               aria-controls="menu-cortina"
               aria-label={abierto ? t.nav.cerrarMenu : t.nav.abrirMenu}
               data-testid="boton-menu"
-              onClick={() => (abierto ? cerrar() : setAbierto(true))}
+              onClick={() => {
+                setUsado(true);
+                if (abierto) cerrar();
+                else setAbierto(true);
+              }}
             >
               <span aria-hidden="true" className="relative block h-3 w-6">
                 <span
@@ -121,7 +123,7 @@ export function Navbar({ lang }: { lang: Locale }) {
         role="dialog"
         aria-modal="true"
         aria-label={t.nav.principal}
-        data-estado={abierto ? "abierto" : "cerrado"}
+        data-estado={abierto ? "abierto" : usado ? "cerrado" : "inicial"}
         data-testid="menu-cortina"
         inert={!abierto}
         className="menu-cortina oscuro grano fixed inset-0 z-40 flex flex-col overflow-y-auto bg-musgo pt-[var(--nav-h)]"
@@ -133,7 +135,7 @@ export function Navbar({ lang }: { lang: Locale }) {
                 const href = ruta(lang, it.key);
                 const actual = hrefActual === href;
                 return (
-                  <li key={it.key} className="menu-item border-b border-niebla/15">
+                  <li key={it.key} className="menu-item border-b border-niebla/15" style={{ "--i": i } as React.CSSProperties}>
                     <Link
                       href={href}
                       aria-current={actual ? "page" : undefined}
