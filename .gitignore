@@ -57,3 +57,6 @@ next-env.d.ts
 /assets/modelos/tex/
 /assets/renders/
 *.blend1
+
+# Fuentes originales (OFL) para scripts/subset-fuentes.mjs; se descargan de github.com/google/fonts
+/assets/fuentes/

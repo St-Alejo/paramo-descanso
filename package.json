@@ -36,6 +36,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "prettier": "^3.10.2",
+    "subset-font": "^2.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

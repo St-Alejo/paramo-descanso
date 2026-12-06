@@ -26,7 +26,7 @@ Todas bajo la [Licencia de Unsplash](https://unsplash.com/license): uso comercia
 
 ## Tipografías
 
-- [Fraunces](https://fonts.google.com/specimen/Fraunces) y [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), SIL Open Font License 1.1, servidas con `next/font`.
+- [Fraunces](https://fonts.google.com/specimen/Fraunces) y [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), SIL Open Font License 1.1, servidas con `next/font`. Fraunces se sirve recortada (Latin-1, peso 300–420, SOFT fijo en 100) con `scripts/subset-fuentes.mjs`; la licencia va en `app/fuentes/OFL-Fraunces.txt`.
 
 ## Marca
 

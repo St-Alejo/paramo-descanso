@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fraunces, Schibsted_Grotesk } from "next/font/google";
+import { fraunces, schibsted } from "./fuentes";
 import { Emblema } from "@/components/ui/Emblema";
 import "./globals.css";
 
-const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT", "WONK"], variable: "--font-fraunces" });
-const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 
 export const metadata: Metadata = {
   title: "Página no encontrada · Páramo",
