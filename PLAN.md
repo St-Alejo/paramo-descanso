@@ -366,7 +366,7 @@ Proyectos: `chromium-desktop` (1440×900), `webkit-desktop`, `mobile-chrome` (Pi
 
 ## Estado
 
-_Actualizado: 2026-12-05._
+_Actualizado: 2026-12-06._
 
 | Fase | Estado | Commit |
 |---|---|---|
@@ -376,11 +376,11 @@ _Actualizado: 2026-12-05._
 | F3 Escenas ancladas (manifiesto, oficio, máscara) | Hecha | `95414fc` |
 | F4 Assets 3D con Blender | Hecha | `ea1b8cb` |
 | F5 Anatomía R3F, visor y configurador 3D | Hecha | `392e687` |
-| F6 SEO, a11y, Lighthouse, suite completa ×2 | Siguiente | — |
-| F7 README, GitHub, Vercel, pruebas en vivo | Pendiente | — |
+| F6 SEO, a11y, Lighthouse, suite completa ×2 | Hecha | `e4774d9` |
+| F7 README, GitHub, Vercel, pruebas en vivo | Siguiente | — |
 
-**Último paso hecho:** F5 — anatomía 3D (niveles alto/medio/estático, carga diferida, cámara adaptada a vertical), visor con giro, vista explotada y firmeza; 57 pruebas E2E de la fase en verde en escritorio, tablet y móvil.
-**Siguiente paso:** F6 — sitemap, robots, imagen OG, manifest y favicon; limpiar los 13 errores de lint `react-hooks` (React Compiler); Lighthouse móvil; suite completa (incluida WebKit) dos veces seguidas en verde.
+**Último paso hecho:** F6 — sitemap, robots, OG, manifest e iconos; lint en 0; suite completa (204 pruebas en Chromium escritorio, tablet, móvil y WebKit) en verde dos veces seguidas; Lighthouse móvil dos rondas en verde: rendimiento 84–95 (portada ES/EN 84–95, ficha 91, materiales 89–91) y 100 en accesibilidad, buenas prácticas y SEO.
+**Siguiente paso:** F7 — README desde la plantilla con capturas propias, `gh repo create paramo-descanso --public`, `npx vercel --prod` con `NEXT_PUBLIC_WHATSAPP` y `NEXT_PUBLIC_SITE_URL`, y suite + Lighthouse contra la URL en vivo.
 
 ### Decisiones tomadas durante la ejecución
 
@@ -393,4 +393,7 @@ _Actualizado: 2026-12-05._
 - **Sin render de dormitorio:** el showroom conserva la foto real `editorial-cuarto.jpg`; un cuarto en CG sencillo se veía peor.
 - **GLB descargado con `fetch` propio** (`components/three/datos.ts`) y pasado como URL blob al lienzo: un 500 se convierte en respaldo estático sin errores no controlados, que `useGLTF` dejaba escapar.
 - **Cámara de la anatomía:** claves encuadradas para 16:10; en vertical se alejan con `(1,45 / aspecto)^0,85`.
+- **Rendimiento móvil (Lighthouse):** el suelo del LCP simulado lo ponían las fuentes (310 KB). Fraunces recortada a Latin-1, peso 300–420 y SOFT fijo en 100 (143 KB en vez de 264 KB; las cifras de precio pasan de SOFT 50 a 100). GSAP y Lenis van en un chunk diferido (`MovimientoDiferido`), la entrada de la portada es CSS con palabras partidas en el servidor, la inicialización de animaciones cede el hilo entre pasos y three se monta en el visor tras la primera interacción, con el render como póster.
+- **Telón en CSS puro:** antes lo retiraba GSAP desde el chunk diferido (o un respaldo a los 3,2 s) y el LCP esperaba a eso. Ahora dura ~1,3 s sin JS de por medio; el script de cabecera escucha su `animationend`.
+- **Sin límites de Suspense por sección:** partían la hidratación (TBT −60 %), pero en el HTML estático React emite cada tramo como fragmento oculto que solo un script recoloca, así que sin JS el contenido desaparecía. Se descartó; el ahorro vino de mover la detección de WebGL2 (crear un contexto de prueba) a `requestIdleCallback`.
 - **Fuentes de imagen hasta 600 KB:** next/image entrega variantes AVIF/WebP redimensionadas; las fotos con niebla y grano no bajan de ~500 KB sin perder calidad.
