@@ -18,7 +18,7 @@ export const es = {
         d: "Once días, catorce familias y 216 puntadas. La historia del taller de Páramo en Quinta Camacho, Bogotá.",
       },
       showroom: {
-        t: "Showroom",
+        t: "Showroom en Bogotá",
         d: "Agenda una cita privada de 45 minutos en nuestro showroom de Quinta Camacho para acostarte con calma.",
       },
       preguntas: {
