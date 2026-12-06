@@ -49,6 +49,8 @@ test("ficha en modo estático: render del modelo y corte SVG con la firmeza eleg
   await page.goto("/es/colchones/oceta?estatico=1");
   await expect(page.getByTestId("visor")).toHaveAttribute("data-modo", "estatico");
   await expect(page.getByTestId("visor-render")).toBeVisible();
+  // Antes de hidratar, React restablece los radios controlados (WebKit y la red real hidratan más tarde).
+  await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
   await page.getByRole("radio", { name: "Suave" }).first().check();
   await expect(page.getByTestId("configurador")).toHaveAttribute("data-firmeza", "suave");
   await expect(page.locator("[data-testid='configurador'] svg[data-firmeza]").first()).toHaveAttribute("data-firmeza", "suave");
