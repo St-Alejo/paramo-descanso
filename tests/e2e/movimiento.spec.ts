@@ -54,6 +54,8 @@ test.describe("con la sesión ya iniciada", () => {
 
   test("volver arriba lleva a scrollY ≈ 0 con desplazamiento animado", async ({ page }) => {
     await page.goto("/es/taller");
+    // En la red real el chunk de movimiento llega más tarde: el botón usa Lenis cuando ya existe.
+    await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
     await page.getByTestId("volver-arriba").scrollIntoViewIfNeeded();
     await esperarScrollQuieto(page);
     const inicio = await page.evaluate(() => {
