@@ -377,10 +377,15 @@ _Actualizado: 2026-12-06._
 | F4 Assets 3D con Blender | Hecha | `ea1b8cb` |
 | F5 Anatomía R3F, visor y configurador 3D | Hecha | `392e687` |
 | F6 SEO, a11y, Lighthouse, suite completa ×2 | Hecha | `e4774d9` |
-| F7 README, GitHub, Vercel, pruebas en vivo | Siguiente | — |
+| F7 README, GitHub, Vercel, pruebas en vivo | Hecha | `2bed1d7` |
 
-**Último paso hecho:** F6 — sitemap, robots, OG, manifest e iconos; lint en 0; suite completa (204 pruebas en Chromium escritorio, tablet, móvil y WebKit) en verde dos veces seguidas; Lighthouse móvil dos rondas en verde: rendimiento 84–95 (portada ES/EN 84–95, ficha 91, materiales 89–91) y 100 en accesibilidad, buenas prácticas y SEO.
-**Siguiente paso:** F7 — README desde la plantilla con capturas propias, `gh repo create paramo-descanso --public`, `npx vercel --prod` con `NEXT_PUBLIC_WHATSAPP` y `NEXT_PUBLIC_SITE_URL`, y suite + Lighthouse contra la URL en vivo.
+**Último paso hecho:** F7 — README con capturas propias; repo público https://github.com/St-Alejo/paramo-descanso; producción en https://paramo-descanso.vercel.app (proyecto de Vercel enlazado al repo, variables `NEXT_PUBLIC_WHATSAPP` y `NEXT_PUBLIC_SITE_URL` en producción y preview). En vivo: suite completa 204/204 dos veces seguidas sin reintentos; Lighthouse móvil ×2 con rendimiento 88–99 y 100 en accesibilidad, buenas prácticas y SEO.
+**Siguiente paso:** ninguno obligatorio. Mejoras opcionales en «Pendientes».
+
+### Pendientes (no bloquean)
+
+- Un clic en un radio del configurador **antes de hidratar** se pierde (React restablece el control). Las pruebas esperan a la hidratación; para usuarios reales se podría leer la selección del DOM al montar.
+- La hidratación de la portada sigue siendo una tarea larga (~100–170 ms con CPU ×4). Partirla con Suspense rompía el modo sin JS; otra vía sería convertir en servidor más partes de `ColeccionTabs` y `Configurador`.
 
 ### Decisiones tomadas durante la ejecución
 
