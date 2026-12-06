@@ -2,17 +2,21 @@ import { expect, test, type Page } from "@playwright/test";
 import { sinTelon } from "./utils";
 
 /** Salto inmediato con Lenis y espera a que los scrubs se asienten. */
-async function irA(page: Page, y: number) {
+async function irA(page: Page, y: number, espera = 1400) {
   await page.evaluate((y) => {
     const w = window as unknown as { __lenis?: { scrollTo(y: number, o: object): void } };
     if (w.__lenis) w.__lenis.scrollTo(y, { immediate: true, force: true });
     else scrollTo(0, y);
   }, Math.round(y));
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(espera);
 }
 
 const arriba = (page: Page, sel: string) =>
   page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
+
+/** Desplazamiento vertical actual de una capa (px) respecto a su sitio en la imagen separada. */
+const desplazamiento = (page: Page, i: number) =>
+  page.locator(`[data-capa='${i}']`).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
 
 test.beforeEach(async ({ page }) => {
   await sinTelon(page);
@@ -20,81 +24,83 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
 });
 
-test("manifiesto en escritorio: la imagen crece a pantalla completa con la sección fija y vuelve al subir", async ({ page }) => {
-  const vw = page.viewportSize()!.width;
-  test.skip(vw < 1024, "solo escritorio horizontal");
-  const inicio = await arriba(page, "[data-testid='manifiesto']");
-  const ancho = () => page.getByTestId("manifiesto-imagen").evaluate((el) => el.getBoundingClientRect().width);
-  await irA(page, inicio);
-  expect(await ancho()).toBeLessThan(vw * 0.45);
-  await irA(page, inicio + 900 * 0.8);
-  // Fijada: el contenedor sigue en la parte superior del viewport.
-  const top = await page.locator(".manifiesto-pin").evaluate((el) => el.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThan(2);
-  await irA(page, inicio + 900 * 1.6);
-  expect(await ancho()).toBeGreaterThanOrEqual(vw * 0.98);
-  await irA(page, inicio);
-  expect(await ancho()).toBeLessThan(vw * 0.45);
-});
-
-test("manifiesto en móvil: sin pin, el scroll avanza 1:1", async ({ page }) => {
-  test.skip(page.viewportSize()!.width >= 1024, "solo móvil y tableta");
-  const inicio = await arriba(page, "[data-testid='manifiesto']");
-  await irA(page, inicio);
-  const a = await page.getByTestId("manifiesto").evaluate((el) => el.getBoundingClientRect().top);
-  await irA(page, inicio + 300);
-  const b = await page.getByTestId("manifiesto").evaluate((el) => el.getBoundingClientRect().top);
-  expect(Math.abs(a - b - 300)).toBeLessThan(3);
-  expect(await page.locator(".pin-spacer [data-testid='manifiesto'], .pin-spacer .manifiesto-pin").count()).toBe(0);
-});
-
-test("oficio: las etapas avanzan 1→4 en orden y regresan 4→1, con marcador y texto coherentes", async ({ page }) => {
-  const sticky = page.getByTestId("oficio-sticky");
-  const recorrido = page.locator("[data-oficio-recorrido]");
-  const inicio = await arriba(page, "[data-oficio-recorrido]");
-  const alto = await recorrido.evaluate((el) => (el as HTMLElement).offsetHeight);
+test("capas: el colchón armado se desarma, nombra las cuatro capas en orden y se vuelve a armar", async ({ page }) => {
+  const seccion = page.getByTestId("capas");
+  await expect(seccion).toHaveAttribute("data-modo", "anclado");
+  const inicio = await arriba(page, "[data-capas-recorrido]");
+  const alto = await page.locator("[data-capas-recorrido]").evaluate((el) => (el as HTMLElement).offsetHeight);
   const vh = page.viewportSize()!.height;
   const rango = alto - vh;
+  // Tramo corto: menos de una pantalla extra en escritorio y aún menos en el teléfono.
+  expect(rango).toBeLessThan(vh * (page.viewportSize()!.width >= 1024 ? 1 : 0.7));
+
+  await irA(page, inicio);
+  const armadaFunda = await desplazamiento(page, 0);
+  expect(armadaFunda).toBeGreaterThan(20);
+
   const vistas: string[] = [];
-  const comprobar = async () => {
-    const e = (await sticky.getAttribute("data-etapa"))!;
-    vistas.push(e);
-    await expect(page.locator(`.oficio-marcador[data-marcador-i='${e}']`)).toHaveAttribute("data-activo", "true");
-    const texto = page.locator(`.oficio-etapa[data-etapa-i='${e}'] [data-oficio-texto]`);
-    await expect.poll(() => texto.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 3000 }).toBeGreaterThan(0.9);
-  };
-  for (const f of [0.02, 0.3, 0.6, 0.98]) {
-    await irA(page, inicio + rango * f);
-    await comprobar();
+  let previo = -1;
+  for (let k = 0; k <= 20; k++) {
+    await irA(page, inicio + rango * (k / 20), 260);
+    // Fijado: el escenario sigue arriba mientras dura el tramo.
+    if (k > 0 && k < 20) {
+      const top = await page.locator("[data-capas-escenario]").evaluate((el) => el.getBoundingClientRect().top);
+      expect(Math.abs(top)).toBeLessThan(2);
+    }
+    const p = Number(await seccion.getAttribute("data-progreso"));
+    expect(p).toBeGreaterThanOrEqual(previo);
+    previo = p;
+    const activas = await page.locator("[data-capa-item][data-activa='true']").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.capaItem!));
+    expect(activas.length).toBeLessThanOrEqual(1);
+    if (activas[0] && vistas.at(-1) !== activas[0]) vistas.push(activas[0]);
   }
-  expect(vistas).toEqual(["1", "2", "3", "4"]);
-  vistas.length = 0;
-  for (const f of [0.6, 0.3, 0.02]) {
-    await irA(page, inicio + rango * f);
-    await comprobar();
-  }
-  expect(vistas).toEqual(["3", "2", "1"]);
+  expect(vistas).toEqual(["0", "1", "2", "3"]);
+
+  // A mitad del tramo las capas están separadas (en su sitio de la imagen).
+  await irA(page, inicio + rango * 0.5);
+  expect(Math.abs(await desplazamiento(page, 0))).toBeLessThan(2);
+  // Al final vuelven a estar armadas.
+  await irA(page, inicio + rango);
+  expect(Math.abs((await desplazamiento(page, 0)) - armadaFunda)).toBeLessThan(3);
 });
 
-test("máscara de frailejón: revela el fondo oscuro y apaga el marquee al final del tramo", async ({ page }) => {
-  const tramo = page.locator("[data-mascara-tramo]");
-  const inicio = await arriba(page, "[data-mascara-tramo]");
+test("oficio: cuatro paneles a pantalla completa en flujo, sin pin, con su foto cargada", async ({ page }) => {
+  const paneles = page.locator(".oficio-panel");
+  await expect(paneles).toHaveCount(4);
   const vh = page.viewportSize()!.height;
-  const opacidad = (sel: string) => page.locator(sel).evaluate((el) => Number(getComputedStyle(el).opacity));
+  const inicio = await arriba(page, ".oficio-panel");
   await irA(page, inicio);
-  expect(await opacidad("[data-mascara-solido]")).toBeLessThan(0.05);
-  expect(await opacidad("[data-marquee]")).toBeGreaterThan(0.95);
-  await irA(page, inicio + vh * 1.3);
-  await expect(tramo).toHaveAttribute("data-progreso", "1.000");
-  expect(await opacidad("[data-marquee]")).toBeLessThan(0.02);
-  expect(await opacidad("[data-mascara-solido]")).toBeGreaterThan(0.98);
-  await expect(page.locator("#navbar")).toHaveAttribute("data-tema", "oscuro");
-  // La galería oscura sigue sin corte: el tramo cubierto y la galería tienen el mismo color.
-  const colores = await page.evaluate(() => [
-    getComputedStyle(document.querySelector("[data-mascara-solido]")!).backgroundColor,
-    getComputedStyle(document.querySelector("[data-galeria]")!).backgroundColor,
-  ]);
-  expect(colores[0]).toBe(colores[1]);
+  const a = await paneles.first().evaluate((el) => el.getBoundingClientRect().top);
+  await irA(page, inicio + 300);
+  const b = await paneles.first().evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(a - b - 300)).toBeLessThan(3);
+  for (let i = 0; i < 4; i++) {
+    const panel = paneles.nth(i);
+    await panel.scrollIntoViewIfNeeded();
+    const h = await panel.evaluate((el) => el.getBoundingClientRect().height);
+    expect(h).toBeGreaterThanOrEqual(Math.min(vh, 576) - 2);
+    await expect.poll(() => panel.locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test("sin huecos: ningún tramo de la portada pasa de una pantalla sin contenido visible", async ({ page }) => {
+  const vh = page.viewportSize()!.height;
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  let vacio = 0;
+  for (let y = 0; y < total - vh / 2; y += vh / 4) {
+    await irA(page, y, 220);
+    // ¿Hay texto o imagen visible en la franja central de la pantalla?
+    const hay = await page.evaluate(() => {
+      const els = document.querySelectorAll("h1,h2,h3,p,li,img,button,a,summary,svg");
+      return [...els].some((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && r.bottom > innerHeight * 0.1 && r.top < innerHeight * 0.9 && cs.visibility !== "hidden" && Number(cs.opacity) > 0.1 && !el.closest("#navbar,header");
+      });
+    });
+    vacio = hay ? 0 : vacio + vh / 4;
+    expect(vacio, `pantalla vacía cerca de y=${Math.round(y)}`).toBeLessThan(vh);
+  }
 });
 
 test("sin desbordamiento horizontal en ningún punto del recorrido", async ({ page }) => {

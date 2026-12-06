@@ -6,10 +6,12 @@ test("sin JavaScript el contenido, los precios y WhatsApp están visibles", asyn
   await page.goto("/es");
   await expect(page.locator("#telon")).toBeHidden();
   await expect(page.locator("h1")).toBeVisible();
-  for (const id of ["manifiesto", "oficio", "voces", "editorial", "anatomia", "coleccion", "seccion-configurador", "showroom", "faq"]) {
+  for (const id of ["origen", "capas", "oficio", "coleccion", "seccion-configurador", "voces", "showroom", "faq"]) {
     await expect(page.getByTestId(id)).toBeAttached();
   }
   await expect(page.getByText("Capitoné", { exact: true }).first()).toBeVisible();
+  // Sin JS las capas se ven separadas y con sus nombres.
+  for (const n of ["Funda capitoné", "Fibra de coco", "Lana boyacense", "Látex natural"]) await expect(page.getByText(n, { exact: true })).toBeVisible();
   // Sin JS se ven los tres paneles de la colección
   for (const m of ["oceta", "chingaza", "sumapaz"]) await expect(page.getByTestId(`panel-${m}`)).toBeVisible();
   await expect(page.getByTestId("precio")).toHaveText("$ 6.400.000");

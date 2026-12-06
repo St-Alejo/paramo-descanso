@@ -3,17 +3,17 @@ import { sinTelon } from "./utils";
 
 test.beforeEach(async ({ page }) => sinTelon(page));
 
-test("con ?estatico=1 no hay canvas ni modelo: render y tarjetas en flujo", async ({ page }) => {
+test("con ?estatico=1 no hay canvas ni modelo: render del colchón", async ({ page }) => {
   const glb: string[] = [];
   page.on("request", (r) => r.url().includes("/modelos/") && glb.push(r.url()));
-  await page.goto("/es?estatico=1");
-  const anatomia = page.getByTestId("anatomia");
-  await anatomia.scrollIntoViewIfNeeded();
+  await page.goto("/es/colchones/chingaza?estatico=1");
+  const visor = page.getByTestId("visor");
+  await visor.scrollIntoViewIfNeeded();
+  await visor.hover();
   await page.waitForTimeout(1500);
-  await expect(anatomia).not.toHaveAttribute("data-modo", "3d");
+  await expect(visor).toHaveAttribute("data-modo", "estatico");
   await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.getByTestId("anatomia-render")).toBeVisible();
-  await expect(anatomia.locator(".anatomia-tarjeta")).toHaveCount(4);
+  await expect(page.getByTestId("visor-render")).toBeVisible();
   expect(glb).toHaveLength(0);
 });
 
@@ -25,23 +25,26 @@ test("sin WebGL aparece el respaldo", async ({ page }) => {
       return (original as (...a: unknown[]) => unknown).call(this, tipo, ...resto);
     } as typeof original;
   });
-  await page.goto("/es");
-  await page.getByTestId("anatomia").scrollIntoViewIfNeeded();
+  await page.goto("/es/colchones/chingaza");
+  const visor = page.getByTestId("visor");
+  await visor.scrollIntoViewIfNeeded();
+  await visor.hover();
   await page.waitForTimeout(1500);
   await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.getByTestId("anatomia-render")).toBeVisible();
+  await expect(page.getByTestId("visor-render")).toBeVisible();
 });
 
 test("si el GLB falla (500) aparece el respaldo sin errores no controlados", async ({ page }) => {
   const errores: string[] = [];
   page.on("pageerror", (e) => errores.push(e.message));
   await page.route("**/modelos/*.glb", (r) => r.fulfill({ status: 500, body: "" }));
-  await page.goto("/es");
+  await page.goto("/es/colchones/chingaza");
   await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
-  const top = await page.locator("[data-anatomia-recorrido]").evaluate((el) => el.getBoundingClientRect().top + scrollY);
-  await page.evaluate((y) => (window as unknown as { __lenis: { scrollTo(y: number, o: object): void } }).__lenis.scrollTo(y, { immediate: true, force: true }), top);
-  await expect(page.getByTestId("anatomia")).not.toHaveAttribute("data-modo", "3d", { timeout: 15_000 });
-  await expect(page.getByTestId("anatomia-render")).toBeVisible();
+  const visor = page.getByTestId("visor");
+  await visor.scrollIntoViewIfNeeded();
+  await visor.hover();
+  await expect(visor).toHaveAttribute("data-modo", "estatico", { timeout: 15_000 });
+  await expect(page.getByTestId("visor-render")).toBeVisible();
   expect(errores).toEqual([]);
 });
 

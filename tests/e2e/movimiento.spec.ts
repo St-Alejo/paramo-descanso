@@ -27,7 +27,7 @@ test("telón: aparece en la primera visita, se va en ≤ 1.5 s y no vuelve en la
 test.describe("con la sesión ya iniciada", () => {
   test.beforeEach(async ({ page }) => sinTelon(page));
 
-  test("los reveals son reversibles", async ({ page }) => {
+  test("los reveals aparecen al llegar y no se vuelven a esconder", async ({ page }) => {
     await page.goto("/es");
     await page.waitForFunction(() => document.documentElement.dataset.animaciones === "listas");
     const bloque = page.getByTestId("showroom").locator("[data-reveal]").first();
@@ -37,7 +37,8 @@ test.describe("con la sesión ya iniciada", () => {
     await scrollSuave(page, y, 700);
     await expect.poll(opacidad, { timeout: 4000 }).toBeGreaterThan(0.95);
     await scrollSuave(page, Math.max(0, y - innerHeightAprox(page) * 2), 700);
-    await expect.poll(opacidad, { timeout: 4000 }).toBeLessThan(0.05);
+    await page.waitForTimeout(800);
+    expect(await opacidad()).toBeGreaterThan(0.95);
   });
 
   test("el navbar cambia de tema en secciones oscuras", async ({ page }) => {
@@ -47,8 +48,8 @@ test.describe("con la sesión ya iniciada", () => {
     const yVoces = await page.getByTestId("voces").evaluate((el) => el.getBoundingClientRect().top + scrollY + 200);
     await scrollSuave(page, yVoces, 900);
     await expect(nav).toHaveAttribute("data-tema", "claro");
-    const yAnat = await page.getByTestId("anatomia").evaluate((el) => el.getBoundingClientRect().top + scrollY + 200);
-    await scrollSuave(page, yAnat, 900);
+    const yOficio = await page.locator(".oficio-panel").nth(1).evaluate((el) => el.getBoundingClientRect().top + scrollY + el.clientHeight / 2 - innerHeight / 2);
+    await scrollSuave(page, yOficio, 900);
     await expect(nav).toHaveAttribute("data-tema", "oscuro");
   });
 
@@ -105,7 +106,10 @@ test.describe("con la sesión ya iniciada", () => {
     await page.locator("#pie").getByRole("link", { name: "Inicio" }).click();
     await expect(page).toHaveURL(/\/es$/);
     await expect(page.getByTestId("cortina-pagina")).toHaveAttribute("data-estado", "libre", { timeout: 5000 });
-    await page.waitForTimeout(600);
+    // Los reveals se registran por tramos cediendo el hilo: se cuenta cuando la ruta terminó de montarlos.
+    // (el indicador puede seguir en «listas» un instante con la ruta anterior: se sondea el conteo)
+    await expect.poll(contar, { timeout: 8000 }).toBe(antes);
+    await page.waitForTimeout(800);
     expect(await contar()).toBe(antes);
   });
 });

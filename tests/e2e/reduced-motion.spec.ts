@@ -16,9 +16,10 @@ test("reduced-motion: sin telón ni Lenis, sin pins y todo visible", async ({ pa
     }).length,
   );
   expect(ocultos).toBe(0);
-  // Marquee y sello detenidos
-  const anim = await page.evaluate(() => [".marquee-pista", ".sello-gira"].map((s) => getComputedStyle(document.querySelector(s)!).animationName));
-  expect(anim).toEqual(["none", "none"]);
+  // Las capas quedan separadas, con sus cuatro nombres y frases a la vista.
+  await expect(page.getByTestId("capas")).not.toHaveAttribute("data-modo", "anclado");
+  await expect(page.locator(".capas-frase")).toHaveCount(4);
+  for (const f of await page.locator(".capas-frase").all()) await expect(f).toBeVisible();
 });
 
 test("reduced-motion: el menú abre y cierra al instante", async ({ page }) => {

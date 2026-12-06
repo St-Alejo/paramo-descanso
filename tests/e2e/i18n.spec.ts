@@ -5,12 +5,12 @@ test.beforeEach(async ({ page }) => sinTelon(page));
 
 test("ES→EN en el inicio traduce título y lang", async ({ page, isMobile }) => {
   await page.goto("/es");
-  await expect(page.locator("h1")).toHaveAccessibleName(/Dormir como duerme la montaña/);
+  await expect(page.locator("h1")).toHaveAccessibleName(/Duerme como la montaña/);
   const selector = isMobile ? page.locator("#pie") : page.locator("header#navbar");
   await selector.getByRole("link", { name: "EN", exact: true }).first().click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator("h1")).toHaveAccessibleName(/Sleep the way the mountain sleeps/);
+  await expect(page.locator("h1")).toHaveAccessibleName(/Sleep like the mountain/);
 });
 
 test("desde el detalle cambia a la ruta traducida y conserva la configuración", async ({ page }) => {
