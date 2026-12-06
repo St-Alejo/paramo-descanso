@@ -11,6 +11,8 @@ export function metaPagina(
   const titulo = opts.titulo;
   const descripcion = opts.descripcion ?? t.meta.descripcion;
   const url = ruta(lang, key, opts.slug);
+  const imagen = opts.imagen ?? `/og/og-${lang}.jpg`;
+  const tituloCompleto = titulo ? `${titulo} · Páramo` : t.meta.sitio;
   return {
     title: titulo ? `${titulo} · Páramo` : { absolute: t.meta.sitio },
     description: descripcion,
@@ -27,9 +29,10 @@ export function metaPagina(
       siteName: "Páramo",
       locale: lang === "es" ? "es_CO" : "en_US",
       url: `${SITE_URL}${url}`,
-      title: titulo ? `${titulo} · Páramo` : t.meta.sitio,
+      title: tituloCompleto,
       description: descripcion,
-      ...(opts.imagen ? { images: [{ url: opts.imagen, width: 1200, height: 630 }] } : {}),
+      images: [{ url: imagen, width: 1200, height: 630, alt: t.meta.sitio }],
     },
+    twitter: { card: "summary_large_image", title: tituloCompleto, description: descripcion, images: [imagen] },
   };
 }

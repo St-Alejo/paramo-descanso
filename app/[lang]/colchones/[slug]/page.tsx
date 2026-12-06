@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/colchones/
   if (!m) return {};
   return metaPagina(lang, "coleccion", {
     slug: m.slug,
-    titulo: m.nombre,
+    titulo: lang === "es" ? `Colchón ${m.nombre}` : `${m.nombre} mattress`,
     descripcion: `${m.lema[lang]} ${m.descripcion[lang]}`,
   });
 }
