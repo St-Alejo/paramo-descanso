@@ -402,3 +402,87 @@ _Actualizado: 2026-12-06._
 - **Telón en CSS puro:** antes lo retiraba GSAP desde el chunk diferido (o un respaldo a los 3,2 s) y el LCP esperaba a eso. Ahora dura ~1,3 s sin JS de por medio; el script de cabecera escucha su `animationend`.
 - **Sin límites de Suspense por sección:** partían la hidratación (TBT −60 %), pero en el HTML estático React emite cada tramo como fragmento oculto que solo un script recoloca, así que sin JS el contenido desaparecía. Se descartó; el ahorro vino de mover la detección de WebGL2 (crear un contexto de prueba) a `requestIdleCallback`.
 - **Fuentes de imagen hasta 600 KB:** next/image entrega variantes AVIF/WebP redimensionadas; las fotos con niebla y grano no bajan de ~500 KB sin perder calidad.
+
+---
+
+## Rediseño v2 — lujo cálido (2026-12-06)
+
+Brief: `docs/REDISENO-V2.md`. Antes: capturas en `research/capturas/v2/antes-*` (ignorado por git) e inspector de la skill
+*design-taste-frontend* en `.taste-skill/before` (13 FAIL, 10 WARN).
+
+### Crítica (design-taste-frontend, sobre las capturas del antes)
+
+1. **El primer pantallazo no muestra el producto.** Niebla gris y una cerca; el titular en tres líneas; etiqueta-ceja encima.
+2. **Huecos.** Las cuatro escenas ancladas (manifiesto 11 pantallas, oficio 400vh, máscara, anatomía 3D 500svh) dejan
+   bloques casi negros de 2 000–3 000 px en captura completa o con scroll rápido. El inspector mide 4 tramos vacíos a 768/390.
+3. **Paleta fría** (verde turba, gris niebla) contra una promesa de lana y madera; fotos de banco grises.
+4. **Ornamento de plantilla:** cejas «(02) El oficio», contador «04 / 04», ~20 etiquetas mayúsculas espaciadas, filetes de
+   1 px, tarjetas con borde en Voces, sombras de texto.
+5. **Composición repetida:** casi todas las secciones son «título a la izquierda + bloque a la derecha».
+
+### Dirección
+
+Repartida con `draw.mjs` (seed 2139079220): **«The object, large»** — el colchón más grande de lo razonable, detalles en
+primer plano, hechos en líneas cortas, una sola forma de comprar. Ajustes con razón:
+- **Hero:** el brief manda el dormitorio a sangre (`hero-dormitorio.webp`) en vez del objeto recortado; el objeto grande
+  llega en la secuencia de capas y en la colección.
+- **Paleta:** el mostaza/negro repartido choca con el material; se conservan las proporciones (un fondo, una tinta, un
+  acento) con colores del sujeto: arena `#ECE5D8` (fondo), lino `#E0D5C2` (superficie), nogal `#2B2119` (tinta y campo
+  oscuro), tierra `#5F5145` (secundario), oliva `#55552F` (botones/campos), ocre `#8A5A12` y frailejón `#D9A93A` (acento).
+  Se remapean los tokens existentes (`niebla`, `lana`, `turba`, `musgo`, `piedra`, `bruma`) para no tocar cada componente.
+- **Tipografía de marca** (Fraunces + Schibsted). Se mantiene la palabra de acento en itálica del titular: el brief dice que
+  funciona y es la firma de la marca (la regla de la skill la desaconseja; queda anotado).
+
+**La idea:** en esta página, *las cuatro capas que cosemos a mano* se vuelven *el objeto grande que se desarma con el scroll*.
+(Prueba del competidor: otra marca de colchones no tiene funda capitoné + coco + lana boyacense + látex de Hevea.)
+**Lo vivo:** el configurador — firmeza, tamaño y dos lados con el precio real y el mensaje de WhatsApp ya escrito.
+
+### Secciones de la portada (orden del argumento)
+
+| # | Sección | Afirmación → prueba | Composición |
+|---|---|---|---|
+| 1 | Hero | Un colchón hecho a mano para dormir mejor → el dormitorio con el colchón | Foto a sangre 100svh, velo cálido abajo-izquierda, titular 2 líneas («Duerme como la *montaña*»), una frase, un botón + enlace |
+| 2 | Origen | La lana viene del páramo → `paramo-dorado` | Foto 21:9 a sangre + columna estrecha de texto (sin pin) |
+| 3 | **Capas** (firma) | Cuatro materiales, cero pegantes → las 4 capas | Escenario fijado; el colchón armado se desarma, cada capa recibe su nombre y una frase, y se vuelve a armar |
+| 4 | Oficio | Once días de trabajo manual → esquila, cardado, capitoné, reposo | Cuatro paneles a sangre de 100svh en flujo, con el verbo grande sobre cada foto |
+| 5 | Colección | Tres firmezas, un mismo oficio → los modelos | El objeto sobre un disco de color; lista de nombres que cambia disco, firmeza y precio |
+| 6 | Configurador | Tu colchón y su precio, sin vendedor → configurador | Se conserva; se limpia de ornamento |
+| 7 | Voces | Quien ya duerme así → tres citas | Foto `ropa-cama` + citas grandes sin tarjetas |
+| 8 | Showroom | Se prueba con cita → `showroom.webp` | Foto a sangre con tarjeta de visita opaca |
+| 9 | Preguntas | Dudas reales → acordeón | Título ancho, preguntas sangradas a la columna 5, sin filetes |
+| 10 | Pie | Cierre → nombre a todo lo ancho sobre `paramo-dorado` oscurecida | — |
+
+Fuera: Manifiesto anclado (Flip 11 pantallas), Editorial «Calma», marquee + máscara de frailejón, anatomía 3D en la portada
+(la ficha conserva el visor 3D). Etiquetas: frase corta en caja normal a 15 px, sin mayúsculas espaciadas.
+
+### Movimiento
+
+- **Firma:** la secuencia de capas (GSAP + ScrollTrigger, `y` y opacidad de las etiquetas; 190svh en escritorio, 160svh en
+  móvil; scrub 1 / 0,6). Sin JS o con reduced-motion: las capas ya separadas (estado final de la imagen) con la lista de capas al lado.
+- Hero: la foto entra con un leve `scale` 1.06→1 y el titular con máscaras por palabra (CSS, ya existe).
+- Oficio: paneles en flujo normal (el sticky apilado dejaba pantallas vacías en captura completa); cada foto pasa de
+  scale 1,12 a 1 al entrar.
+- Entradas por sección: título, texto e imagen escalonados 60–90 ms (los reveals existentes).
+- Feedback en botones, pestañas y radios; el resto quieto.
+
+### Assets
+
+Fotos v2 (Higgsfield, GPT Image 2.6) + dos nuevas para el oficio (`oficio-esquila-v2`, `oficio-reposo-v2`) = 15 en total.
+Se borran las fotos grises que dejen de usarse. GLB: se comparan `colchon.glb` (Blender) y `colchon-hf.glb` (Higgsfield) en
+el visor de la ficha y se conserva uno.
+
+### Estado v2 (2026-12-06)
+
+- **Portada:** Hero (dormitorio a sangre) → Origen → Capas (fijada 190svh / 160svh) → Oficio (4 paneles en flujo) →
+  Colección (disco de color + colchón recortado) → Configurador → Voces → Showroom → Preguntas → Pie con el páramo.
+- **GLB:** se conserva el de Higgsfield (más realista), convertido a Meshopt (730 KB), llevado a proporciones Queen, con
+  entorno cálido de Lightformers y sombra de contacto. Se borran el modelo de Blender y el LOD. El GLB es una sola malla:
+  «Ver por dentro» muestra la foto de las cuatro capas sobre el visor.
+- **Imágenes:** `sizes` calculado según el recorte `cover` (el hero en móvil pedía la variante de 390 px y se veía borroso).
+  La foto del hero carga eager con prioridad baja: el LCP es el texto, y así no compite con las fuentes.
+- **Pruebas:** 196 E2E (4 proyectos), 20 omitidas por diseño; nuevas: capas (orden, pin, armado), oficio en flujo, sin
+  huecos de una pantalla, sin desbordamiento.
+- **Lighthouse móvil (local):** `/es` 84–90, `/en` 80, `/es/colchones/chingaza` 80–87, `/es/materiales` 86–87;
+  accesibilidad, buenas prácticas y SEO 100 en las cuatro.
+- **Pendiente honesto:** la captura completa a 1440 deja una pantalla de fondo liso bajo la secuencia de capas (es el
+  recorrido fijado, visto sin scroll); no hay secuencia de fotogramas CGI como en sitios de referencia.

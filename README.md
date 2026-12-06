@@ -13,13 +13,13 @@
 - **Objetivo del sitio:** convertir visitas en citas privadas al showroom, con el modelo, el tamaño, la firmeza y el precio ya elegidos en el mensaje de WhatsApp
 
 ## Dirección de arte
-- **Estilo:** lujo calmado. El recorrido baja por el colchón como quien baja del páramo a la sabana: niebla → lana → látex → madera.
-- **Paleta:** turba `#1B211D`, niebla `#F2EFE7`, lana `#E5DFD0`, musgo `#3D4D3A`, ocre `#8A5A12`, frailejón `#D9A93A`, ruana `#8F4426` (contrastes WCAG calculados en `PLAN.md`)
+- **Estilo:** lujo cálido (rediseño v2). El dormitorio a sangre abre la página; el colchón se desarma en sus cuatro capas al hacer scroll.
+- **Paleta:** arena `#ECE5D8`, lino `#E0D5C2`, nogal `#2B2119`, tierra `#5F5145`, oliva `#55552F`, ocre `#8A5A12`, frailejón `#D9A93A`, ruana `#8F4426` (contrastes WCAG calculados en `PLAN.md`)
 - **Tipografías:** Fraunces (títulos, SOFT 100 e itálica de acento) / Schibsted Grotesk (texto y UI)
 - **Decisiones clave:**
-  - El frailejón como emblema: roseta en línea fina que hace de sello giratorio, telón de entrada y marcador.
-  - Curvas de nivel topográficas y grano sutil en lugar de dorados y mármol.
-  - 3D real (React Three Fiber, un GLB de menos de 2 MB modelado en Blender) en vez de una secuencia de fotogramas pre-renderizados: responde al configurador y tiene respaldo estático.
+  - Fotografía cálida de producto y de oficio (generada con Higgsfield, GPT Image 2.6) en lugar de niebla gris y degradados.
+  - Sin ornamento de plantilla: ni cejas numeradas, ni mayúsculas espaciadas, ni tarjetas con borde.
+  - 3D real (React Three Fiber, un GLB de 730 KB con Meshopt, entorno cálido y sombra de contacto) en la ficha de cada modelo, con respaldo estático.
 
 ## Stack
 - Next.js 16 (App Router, SSG) · React 19 · TypeScript · Tailwind CSS 4
@@ -29,23 +29,24 @@
 
 ## Funcionalidades
 - Telón de entrada en CSS (≤ 1,3 s, una vez por sesión) y entrada del titular con máscaras por palabra.
-- Escenas ancladas al scroll: manifiesto, oficio en cuatro tiempos y anatomía 3D del colchón (vista explotada de las capas).
-- Visor 3D por modelo con giro, firmeza y vista explotada, con póster mientras carga.
+- Secuencia fijada de capas: el colchón armado se desarma, nombra funda capitoné, fibra de coco, lana y látex, y se vuelve a armar (más corta en el teléfono; con reduced-motion, la foto de capas y la lista).
+- Oficio en cuatro paneles a pantalla completa, sin pin.
+- Visor 3D por modelo con giro y firmeza; la vista de capas muestra la foto de las cuatro capas. Póster mientras carga.
 - Configurador de modelo, tamaño, firmeza y dos lados con precio en COP; el estado vive en la URL y el mensaje de WhatsApp sale en el idioma de la página.
 - Formulario de cita con validación, menú-cortina, transiciones entre páginas y navbar que cambia de tema sobre secciones oscuras.
 - Degradación progresiva:
   - Sin JavaScript: contenido, precios y WhatsApp visibles.
-  - Con `prefers-reduced-motion` y sin WebGL2: renders y SVG estáticos.
+  - Con `prefers-reduced-motion` y sin WebGL2: fotos y póster estáticos.
   - Con ahorro de datos: la experiencia 3D baja de nivel automáticamente.
 - SEO: metadatos y OG por página e idioma, `hreflang`, sitemap, robots, manifest e iconos propios.
 
 ## Calidad
-- **Pruebas:** 204 pruebas E2E con Playwright en Chromium (escritorio, tablet y móvil) y WebKit. Cubren:
+- **Pruebas:** 196 pruebas E2E con Playwright en Chromium (escritorio, tablet y móvil) y WebKit. Cubren:
   - scroll completo
   - navegación rápida y cambio de idioma a mitad de una animación
   - reduced-motion, sin JS y sin WebGL
   - accesibilidad con axe y SEO
-- **Lighthouse móvil:** rendimiento de 84 a 95 y 100 en accesibilidad, buenas prácticas y SEO.
+- **Lighthouse móvil:** rendimiento de 80 a 90 y 100 en accesibilidad, buenas prácticas y SEO.
 
 ## Correr en local
 ```bash
