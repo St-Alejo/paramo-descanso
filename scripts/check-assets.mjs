@@ -5,11 +5,12 @@ import { join } from "node:path";
 const KB = 1024;
 const reglas = [
   { ruta: "public/modelos/colchon.glb", max: 1200 * KB },
-  { ruta: "public/modelos/colchon-lod.glb", max: 350 * KB },
-  ...readdirSync("public/img")
-    .filter((f) => /\.(jpe?g|png|webp|avif)$/.test(f))
-    // Fuentes de next/image: el navegador recibe variantes AVIF/WebP redimensionadas, no estos archivos.
-    .map((f) => ({ ruta: join("public/img", f), max: (f === "grano.png" ? 40 : 600) * KB })),
+  // Fuentes de next/image: el navegador recibe variantes AVIF/WebP redimensionadas, no estos archivos.
+  ...["public/img", "public/img/v2"].flatMap((d) =>
+    readdirSync(d)
+      .filter((f) => /\.(jpe?g|png|webp|avif)$/.test(f))
+      .map((f) => ({ ruta: join(d, f), max: (f === "grano.png" ? 40 : 600) * KB })),
+  ),
 ];
 
 let fallos = 0;

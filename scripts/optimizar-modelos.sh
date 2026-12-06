@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
-# Genera public/modelos/*.glb desde assets/modelos/*-raw.glb (Meshopt + cuantización + WebP).
+# Genera public/modelos/colchon.glb desde el modelo de Higgsfield (Draco + textura WebP 2048):
+# pasa la malla a Meshopt para no depender del decodificador Draco en el navegador.
+# El original (assets/modelos/colchon-hf.glb) no se versiona.
 set -e
 cd "$(dirname "$0")/.."
-OPC="--compress meshopt --texture-compress webp --simplify false --flatten false --join false --instance false"
-npx gltf-transform optimize assets/modelos/colchon-raw.glb public/modelos/colchon.glb $OPC --texture-size 512
-npx gltf-transform optimize assets/modelos/colchon-lod-raw.glb public/modelos/colchon-lod.glb $OPC --texture-size 256
+npx -y @gltf-transform/cli@4 meshopt assets/modelos/colchon-hf.glb public/modelos/colchon.glb

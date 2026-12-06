@@ -54,6 +54,7 @@ next-env.d.ts
 
 # Intermedios de Blender (se regeneran con scripts/blender/colchon.py)
 /assets/modelos/*-raw.glb
+/assets/modelos/colchon-hf.glb
 /assets/modelos/tex/
 /assets/renders/
 *.blend1
@@ -63,3 +64,4 @@ next-env.d.ts
 
 .vercel
 .env*
+/.taste-skill/
